@@ -1,0 +1,77 @@
+name: Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.config.outputs.ready }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node --test guide.test.mjs updates.test.mjs
+      - name: Check deployment configuration
+        id: config
+        if: github.ref == 'refs/heads/main'
+        env:
+          READY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && vars.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != true ]; then
+            echo "::warning::Deployment skipped. Check CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID."
+            echo '部署已跳过。请在仓库中配置 CLOUDFLARE_API_TOKEN 密钥和 CLOUDFLARE_ACCOUNT_ID 变量，再从 main 手动运行此工作流。' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && needs.test.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install Wrangler
+        run: npm install --prefix "$RUNNER_TEMP/pages-cli" --no-audit --no-fund wrangler@4.171.0
+      - name: Deploy public to Cloudflare Pages
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          "$RUNNER_TEMP/pages-cli/node_modules/.bin/wrangler" pages deploy public \
+            --project-name gta6-pilot --branch main --commit-hash "$GITHUB_SHA"
+      - name: Verify production assets
+        run: |
+          for asset in sw.js app.js; do
+            for attempt in {1..12}; do
+              if curl -fsS --max-time 10 "https://gta6-pilot.pages.dev/$asset?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/$asset" &&
+                cmp -s "public/$asset" "$RUNNER_TEMP/$asset"; then
+                break
+              fi
+              if [ "$attempt" = 12 ]; then
+                echo "::error::Production verification failed for $asset"
+                exit 1
+              fi
+              sleep 5
+            done
+          done
+          echo '已发布并核对 [GTA VI Pilot](https://gta6-pilot.pages.dev/) 的 sw.js 和 app.js。' >> "$GITHUB_STEP_SUMMARY"

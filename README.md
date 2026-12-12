@@ -35,6 +35,12 @@ v0.8.1 收录第一章 42 项、第二章 23 项、第三章 17 项、第四章 
 - 在 Vercel 或 Cloudflare Pages 选择静态站点，无构建命令，输出目录为 `public`。使用独立域名根路径和 HTTPS。iPhone 用 Safari 打开，分享菜单中选择添加到主屏幕。
 - 进度只在当前浏览器保存，更换地址或设备前在设置中导出 JSON。文件预览和网站的存储彼此独立。
 
+## 自动部署
+
+[Cloudflare Pages 工作流](https://github.com/maxduke/gta6-pilot/actions/workflows/pages.yml) 在推送到 `main` 时运行，也可选中 `main` 手动运行。测试通过后，工作流用 Wrangler 将 `public/` 直接上传到现有项目 `gta6-pilot`，再比对[正式站点](https://gta6-pilot.pages.dev/)的 `sw.js` 和 `app.js`。其他分支不会发布。
+
+仓库的 Actions 变量 `CLOUDFLARE_ACCOUNT_ID` 指定所属账号，Actions 密钥 `CLOUDFLARE_API_TOKEN` 使用仅限该账号的 Cloudflare Pages Edit 权限。缺少配置时部署任务会跳过。补齐后从 Actions 选择 Run workflow 触发，检查 deploy 任务的结果。请勿把令牌写入代码或提交到仓库。
+
 ## 更新与缓存
 
 在正式域名安装 PWA。带部署哈希的 Pages 链接会一直指向该次部署。首次从旧版升级时，联网打开后关闭该站点所有窗口并重新打开一次。
