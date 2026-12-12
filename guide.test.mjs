@@ -269,3 +269,29 @@ test('map ignores secondary mouse clicks, tracks cumulative slow drag and suppor
   assert.ok(prevented)
   assert.match(world.style.transform,/scale\(1\.25\)/)
 })
+
+test('map clusters overlapping pins into dataset.cluster and unclusters when zoomed in',()=>{
+  const makePin=(key,left,top)=>{
+    const classes=new Set()
+    return {
+      style:{left,top},
+      dataset:{do:'stop:'+key},
+      hidden:false,
+      classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c)}
+    }
+  }
+  const a=makePin('home','50%','50%')
+  const b=makePin('north','52%','50%')
+  const plus={dataset:{scale:'4'}}
+  const world={clientWidth:320,offsetHeight:320,style:{setProperty(){}},querySelectorAll:()=>[a,b]}
+  const view={clientWidth:320,clientHeight:320,querySelector:()=>world,querySelectorAll:()=>[plus]}
+  bindAtlas(view,{x:.5,y:.5,zoom:1})
+  assert.equal(b.hidden,true)
+  assert.equal(a.classList.contains('cluster'),true)
+  assert.equal(a.dataset.cluster,'home,north')
+  plus.onclick()
+  plus.onclick()
+  assert.equal(b.hidden,false)
+  assert.equal(a.classList.contains('cluster'),false)
+  assert.equal(a.dataset.cluster,undefined)
+})

@@ -65,7 +65,8 @@ a{display:inline-block;padding:13px 0;font-size:13px}
 .pair{gap:10px;margin:12px 0}
 .pair button,.primary{width:100%;background:#332f42;border-radius:14px;min-height:50px}
 .primary{background:#ff96b8;color:#251428;font-weight:bold}
-#toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:24px;background:#f8f6ff;color:#180f1e;width:max-content;max-width:90%;z-index:2;pointer-events:none}
+#toast,#sheet-toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:24px;background:#f8f6ff;color:#180f1e;width:max-content;max-width:90%;z-index:2;pointer-events:none}
+#sheet-toast{bottom:calc(16px + env(safe-area-inset-bottom));z-index:6}
 @media(max-width:370px){body{padding-inline:12px}.hero{padding-inline:16px}article button:first-child{width:46px}.brand{font-size:17px}}
 @media(min-width:600px){dialog{margin:auto;border-radius:25px}}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .18s ease-out}@keyframes enter{from{transform:translateY(18px);opacity:.4}}}
@@ -204,9 +205,13 @@ nav [aria-current] svg{background:#492b40}
 .track span{text-align:right;min-width:46px}
 .track progress{min-width:0}
 button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
-#toast:has(button){display:flex;align-items:center;gap:14px;pointer-events:auto;padding:3px 12px 3px 20px}
-#toast button{min-width:48px;color:#892348;font-weight:700}
+#toast:has(button),#sheet-toast:has(button){display:flex;align-items:center;gap:14px;pointer-events:auto;padding:3px 12px 3px 20px}
+#toast button,#sheet-toast button{min-width:48px;color:#892348;font-weight:700}
 .map-open #toast{z-index:6;bottom:calc(16px + env(safe-area-inset-bottom))}
+.counter.done{opacity:.58}
+.counter.done input{color:var(--mint)}
+dialog .choice.done{color:var(--muted)}
+dialog .choice.done svg{color:var(--mint)}
 
 /* Read the objective first, with controls within reach while scrolling. */
 #sheet:not(:has(.detail-actions)){padding-bottom:max(22px,env(safe-area-inset-bottom))}
@@ -242,6 +247,6 @@ article button:first-child span svg{width:17px;height:17px;stroke-width:2.5}
 @media(prefers-reduced-motion:no-preference){
   nav button svg,.segments button,article button:first-child span{transition:background-color .14s ease,transform .14s ease}
   nav button:active svg,article button:first-child:active span{transform:scale(.87)}
-  #toast:not([hidden]){animation:appear .16s ease-out}
+  #toast:not([hidden]),#sheet-toast:not([hidden]){animation:appear .16s ease-out}
   @keyframes appear{from{opacity:0}}
 }

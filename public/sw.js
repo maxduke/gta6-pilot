@@ -1,4 +1,4 @@
-const cacheName="vi-pilot-0.8.2"
+const cacheName="vi-pilot-0.8.3"
 const mapCache="vi-pilot-maps-1"
 const appFiles=['./','./index.html','./style.css','./guide.mjs','./atlas.mjs','./app.js','./coast.svg','./story.mjs','./library.mjs','./manifest.webmanifest','./icon-192.png','./icon-512.png']
 const mapFiles=['./region.webp','./world.webp','./leonida.webp']

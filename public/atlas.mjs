@@ -55,13 +55,21 @@ export function bindAtlas(view,focus,previous,onMove){
     for(const pin of pins){
       const px=world.clientWidth*z*parseFloat(pin.style.left)/100
       const py=height()*z*parseFloat(pin.style.top)/100
+      const key=pin.dataset?.do?.split(':')[1]
       const near=shown.find(p=>Math.hypot(p.x-px,p.y-py)<37)
       pin.hidden=!!near
-      if(near)near.pin.classList.add('cluster')
-      else{
+      if(near){
+        near.pin.classList.add('cluster')
+        if(key)near.group.push(key)
+      }else{
         pin.classList.remove('cluster')
-        shown.push({x:px,y:py,pin})
+        shown.push({x:px,y:py,pin,group:key?[key]:[]})
       }
+    }
+    for(const p of shown){
+      if(!p.pin.dataset)continue
+      if(p.group.length>1)p.pin.dataset.cluster=p.group.join(',')
+      else delete p.pin.dataset.cluster
     }
   }
   function zoom(factor,cx,cy,dx=0,dy=0){

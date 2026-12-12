@@ -26,19 +26,25 @@ function leaveSearch(){
   input.value=''
   $('#search').hidden=true
 }
-let area='',located='',dirty=false
+let area='',located='',dirty=false,hideDoneCounts=false,hideDoneTrophies=false
 let s=structuredClone(initial),tab=0,timer
-function toast(msg,undo){
+function hideToast(){
   clearTimeout(timer)
-  $('#toast').hidden=false
-  $('#toast').textContent=msg
+  $('#toast').hidden=true
+  $('#sheet-toast').hidden=true
+}
+function toast(msg,undo){
+  hideToast()
+  const el=dialog.open?$('#sheet-toast'):$('#toast')
+  el.hidden=false
+  el.textContent=msg
   if(undo){
     const action=document.createElement('button')
     action.textContent='撤销'
-    action.onclick=()=>{$('#toast').hidden=true;undo()}
-    $('#toast').append(action)
+    action.onclick=()=>{el.hidden=true;undo()}
+    el.append(action)
   }
-  timer=setTimeout(()=>$('#toast').hidden=true,undo?5000:3000)
+  timer=setTimeout(()=>el.hidden=true,undo?5000:3000)
 }
 try{const saved=localStorage.getItem(key);if(saved)s=restore(saved)}
 catch{toast('无法读取本机进度，请检查浏览器存储或导入备份')}
@@ -51,6 +57,7 @@ function save(){
   render()
 }
 dialog.addEventListener('close',()=>{
+  $('#sheet-toast').hidden=true
   if(dirty){dirty=false;render()}
 })
 for(const b of document.querySelectorAll('header button')) b.innerHTML=icon(b.dataset.do)
@@ -114,11 +121,12 @@ function chapterMenu(){
   })
   openSheet('切换章节',`<p>每章单独记住剧情节点。切换章节不会勾选或清除任何事项。</p>${options.join('')}`)
 }
-function resetView(){
+function resetView(keepTab=false){
   selectedMission=routeStart='';expandedMap=false;camera=null
-  $('#toast').hidden=true;clearTimeout(timer)
+  hideToast()
   expanded.clear();viewKey=''
-  tab=0;area='';located='';showAtlas=false;mapFilter='all'
+  if(!keepTab)tab=0
+  area='';located='';showAtlas=false;mapFilter='all'
   leaveSearch();section='task';scope='all'
   for(const id of Object.keys(scrollPositions))delete scrollPositions[id]
   dialog.close()
@@ -146,7 +154,7 @@ function missionView(){
   return html+parts.join('')+'<div class="pair">'+btn('mission:','结束查看')+btn('tasks','换个任务')+'</div>'+
     (next&&inTask?btn('set:'+next,'推进至 '+stageName(next)+icon('right'),'choice'):'')
 }
-function changeProgress(chapter,stage,confirmed=false){
+function changeProgress(chapter,stage,confirmed=false,keepTab=false){
   const pending=warnings(s,chapter,stage)
   if(!confirmed&&pending.length){
     openSheet('推进前再看一眼',`<p>切换后以下 ${pending.length} 项将离开当前提醒范围，部分仍可回访。没有勾选不代表没有完成。</p>
@@ -156,7 +164,7 @@ function changeProgress(chapter,stage,confirmed=false){
   }
   if(chapter!==s.chapter)selectChapter(s,chapter)
   s.stage=stage
-  resetView()
+  resetView(keepTab)
 }
 function encyclopedia(query,starsOnly=false){
   const found=tips.map(([name,body,src],k)=>{
@@ -179,9 +187,16 @@ function browse(){
 const tally=()=>goalsList.filter(([id,,goal])=>s.counts[id]>=goal).length
 const remaining=(goal,n)=>n>=goal?'达标':'还差 '+(goal-n).toLocaleString('en-US')
 function counterView(){
-  const sections=Object.entries(targets).map(([label,rows])=>`<h2>${label}</h2>`+rows.map(([id,name,goal])=>
-    `<label class="counter">${name}<input type="number" inputmode="numeric" min="0" max="999999999" data-count="${id}" value="${s.counts[id]??''}" placeholder="0"><span> / ${goal.toLocaleString('en-US')}<small>${remaining(goal,s.counts[id]||0)}</small></span></label>`).join(''))
-  openSheet('100% 核对 · '+tally()+' / '+goalsList.length,`<p>照游戏统计录入累计数，通关填 1。输入后自动保存在本机。各项权重不同，达标数无法直接换算成游戏百分比。</p>${sections.join('')}${reference(tipSources[5])}<br>${reference(['GTA Bites','https://www.gtabites.com/guides/gta-6-100-percent-completion'])}`)
+  const filter=segments('countFilter',[['all','全部'],['todo','仅看未达标']],hideDoneCounts?'todo':'all')
+  const sections=Object.entries(targets).map(([label,rows])=>{
+    const visible=rows.filter(([id,,goal])=>!hideDoneCounts||(s.counts[id]||0)<goal)
+    if(!visible.length)return ''
+    return `<h2>${label}</h2>`+visible.map(([id,name,goal])=>{
+      const reached=(s.counts[id]||0)>=goal
+      return `<label class="counter${reached?' done':''}">${name}<input type="number" inputmode="numeric" min="0" max="999999999" data-count="${id}" value="${s.counts[id]??''}" placeholder="0"><span> / ${goal.toLocaleString('en-US')}<small>${remaining(goal,s.counts[id]||0)}</small></span></label>`
+    }).join('')
+  }).join('')
+  openSheet('100% 核对 · '+tally()+' / '+goalsList.length,`<p>照游戏统计录入累计数，通关填 1。输入后自动保存在本机。各项权重不同，达标数无法直接换算成游戏百分比。</p>${filter}${sections||'<p class="empty">全部 '+goalsList.length+' 项均已达标。</p>'}${reference(tipSources[5])}<br>${reference(['GTA Bites','https://www.gtabites.com/guides/gta-6-100-percent-completion'])}`)
 }
 dialog.addEventListener('input',e=>{
   const field=e.target,id=field.dataset.count
@@ -190,18 +205,22 @@ dialog.addEventListener('input',e=>{
   if(field.value==='')delete s.counts[id]
   else s.counts[id]=field.valueAsNumber
   field.nextElementSibling.querySelector('small').textContent=remaining(goal,s.counts[id]||0)
+  field.closest('.counter')?.classList.toggle('done',(s.counts[id]||0)>=goal)
   $('#title').textContent='100% 核对 · '+tally()+' / '+goalsList.length
   dirty=true
   persist()
 })
 function trophyView(){
   const done=trophies.filter(t=>s.marks[t.id]==='done').length
+  const filter=segments('trophyFilter',[['all','全部'],['todo','仅看未解锁']],hideDoneTrophies?'todo':'all')
   const sections=Object.keys(awards).map(section=>{
     const entries=trophies.filter(t=>t.section===section)
-    return `<details data-section="${section}"><summary>${section} · ${entries.filter(t=>s.marks[t.id]).length} / ${entries.length}${icon('down')}</summary>
-      ${entries.map(t=>`<button class="choice" data-do="trophy:${t.id}" aria-pressed="${!!s.marks[t.id]}">${t.label}${s.marks[t.id]?icon('tick'):'○'}</button>`).join('')}</details>`
-  })
-  openSheet('奖杯记录 · '+done+' / '+trophies.length,`<p>按 PS 奖杯整理，含白金。展开含剧透的分类，对照平台记录手动勾选。此处用简写标识，未确认的触发条件以平台为准。</p>${sections.join('')}${reference(tipSources[3])}<br>${reference(tipSources[4])}`)
+    const visible=entries.filter(t=>!hideDoneTrophies||!s.marks[t.id])
+    if(!visible.length)return ''
+    return `<details data-section="${section}" ${hideDoneTrophies?'open':''}><summary>${section} · ${entries.filter(t=>s.marks[t.id]).length} / ${entries.length}${icon('down')}</summary>
+      ${visible.map(t=>`<button class="choice${s.marks[t.id]?' done':''}" data-do="trophy:${t.id}" aria-pressed="${!!s.marks[t.id]}">${t.label}${s.marks[t.id]?icon('tick'):'○'}</button>`).join('')}</details>`
+  }).join('')
+  openSheet('奖杯记录 · '+done+' / '+trophies.length,`<p>按 PS 奖杯整理，含白金。展开含剧透的分类，对照平台记录手动勾选。此处用简写标识，未确认的触发条件以平台为准。</p>${filter}${sections||'<p class="empty">全部 '+trophies.length+' 项奖杯均已解锁。</p>'}${reference(tipSources[3])}<br>${reference(tipSources[4])}`)
 }
 function requirements(i){
   const ids=prerequisites[i.id]
@@ -211,12 +230,44 @@ function requirements(i){
     return btn('detail:'+id,chapters[p.chapter]+' · '+title(p)+' · '+(groups[s.marks[id]]||'未确认'),'choice')
   }).join('')+'</details>'
 }
-function mapStop(key,routeOnly=false){
-  if(routeOnly)camera=null
-  area=key;located='';render()
+function clusterStop(keys){
+  const activeKeys=keys.filter(k=>mapRows.some(i=>i.place===k))
+  if(activeKeys.length<=1)return mapStop(activeKeys[0]||keys[0])
+  openSheet(`附近 ${activeKeys.length} 处地标`,'<p>地图缩小状态下重叠的地标，可直接选择或放大地图分开查看。</p>'+activeKeys.map(k=>{
+    const subset=mapRows.filter(i=>i.place===k)
+    const todo=subset.filter(i=>!s.marks[i.id]).length
+    return btn('pick:'+k,`<b>${places[k]}</b><span>${todo?todo+' 项待办':'已全部处理'}</span>${icon('right')}`,'choice chapter-choice')
+  }).join(''))
+  for(const b of dialog.querySelectorAll('[data-do^="pick:"]')){
+    b.onclick=e=>{
+      e.stopPropagation()
+      mapStop(b.dataset.do.split(':')[1],false,true,()=>clusterStop(activeKeys),'‹ 返回附近地标')
+    }
+  }
+}
+function mapStop(key,routeOnly=false,focusMap=true,parent=null,parentLabel='‹ 返回附近地标'){
+  if(focusMap){
+    if(routeOnly)camera=null
+    area=key;located='';render()
+  }
   const cards=mapRows.filter(i=>i.place===key&&(!routeOnly||routeEligible(i)))
-  if(cards.length===1)detail(cards[0])
-  else openSheet(places[key],cards.map(i=>btn('detail:'+i.id,(s.marks[i.id]?groups[s.marks[i.id]]+' · ':'')+title(i)+icon('right'),'choice')).join(''))
+  if(!cards.length){
+    if(parent)parent()
+    else dialog.close()
+    return
+  }
+  if(cards.length===1&&focusMap){
+    detail(cards[0],null,parent,parentLabel)
+    return
+  }
+  openSheet(places[key],(parent?btn('previous',parentLabel,'choice previous'):'')+cards.map(i=>btn('detail:'+i.id,(s.marks[i.id]?groups[s.marks[i.id]]+' · ':'')+title(i)+icon('right'),'choice')).join(''))
+  if(parent)$('#sheet .previous').onclick=parent
+  for(const link of dialog.querySelectorAll('[data-do^="detail:"]')){
+    link.onclick=e=>{
+      e.stopPropagation()
+      detail(byId[link.dataset.do.split(':')[1]],null,()=>mapStop(key,routeOnly,false,parent,parentLabel),'‹ 返回 '+places[key])
+    }
+  }
 }
 let mapRows=[]
 const isLoot=i=>i.loot||['book','local'].includes(i.kind)||!i.stage
@@ -358,7 +409,10 @@ function drawPage(){
     if(['later','review','done','skip'].includes(g)&&!query)html+=`<details data-block="${g}"><summary>${head}${icon('down')}</summary>${rows.map(i=>row(i)).join('')}</details>`
     else html+=head+(['risk','books'].includes(g)?`<p class="deadline">${deadline()}</p>`:g==='collect'?'<p class="deadline">开放章节待核实 · 不计入本章进度</p>':'')+rows.map(i=>row(i)).join('')
   }
-  $('#list').innerHTML=map+bar+(html||`<p class="empty">${query?'没有匹配的事项':tab===0&&scope==='todo'?'本章待办已清空':'当前筛选没有匹配事项'}</p>`)
+  const empty=!query&&tab===0&&scope==='todo'
+    ?`<div class="empty"><p>本章待办已清空</p><div class="pair">${btn('scope:all','查看全部事项')}${s.chapter<6?btn('chapter:'+(s.chapter+1),'进入'+chapters[s.chapter+1],'primary'):btn('tab:1','查看总进度','primary')}</div></div>`
+    :`<p class="empty">${query?'没有匹配的事项':'当前筛选没有匹配事项'}</p>`
+  $('#list').innerHTML=map+bar+(html||empty)
   if(tab===3){
     const pt=area&&position(area,located,showAtlas,s.chapter)
     const selected=$('.regions .active')
@@ -368,17 +422,18 @@ function drawPage(){
   }
 }
 function openSheet(name,html){
+  $('#sheet-toast').hidden=true
   $('#sheet').innerHTML=`<div class="heading"><h2 id="title">${name}</h2><button aria-label="关闭" data-do="close">${icon('close')}</button></div>`+html
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
   $('#sheet button').focus({preventScroll:true})
 }
-function detail(i,back=null,parent=null){
+function detail(i,back=null,parent=null,parentLabel='‹ 返回上一项'){
   const resume=()=>{
     const scroll=dialog.scrollTop
     const opened=[...dialog.querySelectorAll('details')].map(d=>d.open)
     return ()=>{
-      detail(i,back,parent)
+      detail(i,back,parent,parentLabel)
       dialog.querySelectorAll('details').forEach((d,k)=>d.open=opened[k])
       dialog.scrollTop=scroll
     }
@@ -398,7 +453,7 @@ function detail(i,back=null,parent=null){
   const steps=`<div class="stops">${i.route.map(t=>'<span>'+t+'</span>').join('')}</div>
     <ol class="steps">${i.steps.map(t=>'<li>'+t+'</li>').join('')}</ol>${figure}`
   openSheet(title(i),`
-    ${parent?btn('previous','‹ 返回上一项','choice previous'):back===null?'':btn('resume:'+back,'‹ 返回推进前检查','choice review')}
+    ${parent?btn('previous',parentLabel,'choice previous'):back===null?'':btn('resume:'+back,'‹ 返回推进前检查','choice review')}
     <p class="meta">${chapters[i.chapter]} · ${risk(i)}${s.mode?' · '+i.en:''}</p>
     <div class="note">${s.mode?'<small>'+condition+'</small>':''}${hint(i)}</div>
     ${s.mode?steps:`<details><summary>展开地点与步骤 · 含任务名${icon('down')}</summary><p>${condition}</p>${steps}</details>`}
@@ -463,14 +518,19 @@ function mark(id,action,back=null){
   if(previous===action)delete s.marks[id]
   else s.marks[id]=action
   save()
-  if(typeof back==='function')return back()
-  if(back!==null)return inspect(back)
-  dialog.close()
-  toast(groups[s.marks[id]]||'已恢复为待确认',()=>{
+  const undo=()=>{
     if(previous)s.marks[id]=previous
     else delete s.marks[id]
     save()
-  })
+    if(dialog.open){
+      if(typeof back==='function')back()
+      else if(back!==null)inspect(back)
+    }
+  }
+  if(typeof back==='function')back()
+  else if(back!==null)inspect(back)
+  else dialog.close()
+  toast(groups[s.marks[id]]||'已恢复为待确认',undo)
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')
@@ -498,19 +558,22 @@ document.addEventListener('click',e=>{
       const option=btn('set:'+k,(k?stages[k]:'全章概览')+(s.stage===k?icon('tick'):''),'choice')
       return !s.mode&&k?'<details><summary>'+stageName(k)+' · 查看任务名'+icon('down')+'</summary>'+option+'</details>':option
     }).join('')}`);break
-    case 'set':changeProgress(s.chapter,+id);break
-    case 'proceed':{const [chapter,stage]=id.split('-').map(Number);changeProgress(chapter,stage,true);break}
+    case 'set':changeProgress(s.chapter,+id,false,true);break
+    case 'proceed':{const [chapter,stage]=id.split('-').map(Number);changeProgress(chapter,stage,true,chapter===s.chapter&&tab!==1);break}
     case 'tasks':taskMenu();break
     case 'scope':scope=id;render();break
     case 'section':section=id;render();break
     case 'mission':selectedMission=id;dialog.close();render();document.documentElement.scrollTop=0;break
     case 'counts':counterView();break
+    case 'countFilter':hideDoneCounts=id==='todo';counterView();break
     case 'trophies':trophyView();break
+    case 'trophyFilter':hideDoneTrophies=id==='todo';trophyView();break
     case 'trophy':{
       if(s.marks[id])delete s.marks[id]
       else s.marks[id]='done'
       const checked=!!s.marks[id]
       b.setAttribute('aria-pressed',checked)
+      b.classList.toggle('done',checked)
       b.innerHTML=trophies.find(t=>t.id===id).label+(checked?icon('tick'):'○')
       const groupDetails=b.closest('details')
       if(groupDetails){
@@ -531,7 +594,8 @@ document.addEventListener('click',e=>{
       if(s.stars.includes(id))$('[data-do="bookmark:'+id+'"]').closest('details').open=true
       break
     case 'expandMap':expandedMap=!expandedMap;render();break
-    case 'stop':case 'visit':mapStop(id,action==='visit');break
+    case 'stop':if(b.dataset.cluster)clusterStop(b.dataset.cluster.split(','));else mapStop(id,false);break
+    case 'visit':mapStop(id,true);break
     case 'route':
       if(routeStart){routeStart='';render()}
       else if(area){routeStart=area;render()}
@@ -596,7 +660,7 @@ render()
 
 
 
-const version='0.8.2'
+const version='0.8.3'
 const workers=location.protocol==='file:'?null:navigator.serviceWorker
 const watched=new WeakSet()
 let registration,dismissed,busy=false,activating=false,statusText='',reloading=false
