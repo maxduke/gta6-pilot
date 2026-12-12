@@ -55,8 +55,10 @@ test('worker refreshes app bundle, reuses cached maps on install, reloads maps o
   assert.deepEqual(deleted,['vi-pilot-2'])
   await send('message','refresh')
   assert.deepEqual(added.maps,[3,3])
+  const beforeFailure=added.app.length
   failed=true
   await send('message','refresh')
+  assert.equal(added.app.length,beforeFailure,'failed map download must not replace live code')
   assert.deepEqual(results,[true,false])
 })
 

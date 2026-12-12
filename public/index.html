@@ -17,6 +17,7 @@
 <header><div class="brand"><img src="icon-192.png" width="36" height="36" alt="">GTA VI <em>PILOT</em></div>
 <button data-do="search" aria-label="搜索"></button><button data-do="settings" aria-label="设置"></button></header>
 <div id="search" hidden><input type="search" placeholder="搜索已显示的任务或提示" aria-label="搜索清单"><button data-do="search">取消</button></div>
+<p class="storage-warning" role="alert">进度未保存，关闭前请在设置中导出备份。</p>
 <main>
 <section class="hero">
 <small>CHAPTER 01</small>
@@ -34,7 +35,7 @@
   <button data-do="activate">立即更新</button>
   <button data-do="later">稍后</button>
 </aside>
-<dialog aria-labelledby="title"><div id="sheet"></div><div role="status" id="sheet-toast" hidden></div></dialog>
+<dialog aria-labelledby="title"><p class="storage-warning" role="alert">进度未保存，关闭前请在设置中导出备份。</p><div id="sheet"></div><div role="status" id="sheet-toast" hidden></div></dialog>
 <div role="status" id="toast" hidden></div>
 <input id="file" type="file" hidden accept=".json,application/json">
 <script type="module" src="app.js"></script>

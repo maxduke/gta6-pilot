@@ -1,16 +1,16 @@
-const cacheName="vi-pilot-0.8.3"
+const cacheName="vi-pilot-0.8.4"
 const mapCache="vi-pilot-maps-1"
 const appFiles=['./','./index.html','./style.css','./guide.mjs','./atlas.mjs','./app.js','./coast.svg','./story.mjs','./library.mjs','./manifest.webmanifest','./icon-192.png','./icon-512.png']
 const mapFiles=['./region.webp','./world.webp','./leonida.webp']
-// addAll replaces the whole offline bundle together, keeping the old copy on failure.
+// Maps have a separate revision. Never replace the running app if a map download fails.
 async function refreshBundle(forceMaps=false){
   const [cache,maps]=await Promise.all([caches.open(cacheName),caches.open(mapCache)])
-  await cache.addAll(appFiles.map(path=>new Request(path,{cache:'reload'})))
   const pendingMaps=[]
   for(const path of mapFiles){
     if(forceMaps||!await maps.match(path,{ignoreSearch:true}))pendingMaps.push(path)
   }
   if(pendingMaps.length)await maps.addAll(pendingMaps.map(path=>new Request(path,{cache:'reload'})))
+  await cache.addAll(appFiles.map(path=>new Request(path,{cache:'reload'})))
 }
 self.addEventListener('install',event=>event.waitUntil(refreshBundle(false)))
 self.addEventListener('message',event=>{

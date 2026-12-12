@@ -49,8 +49,12 @@ function toast(msg,undo){
 try{const saved=localStorage.getItem(key);if(saved)s=restore(saved)}
 catch{toast('无法读取本机进度，请检查浏览器存储或导入备份')}
 function persist(){
-  try{localStorage.setItem(key,JSON.stringify(s))}
-  catch{toast('进度未保存，请导出备份')}
+  try{
+    localStorage.setItem(key,JSON.stringify(s))
+    document.body.classList.remove('unsaved')
+  }catch{
+    document.body.classList.add('unsaved')
+  }
 }
 function save(){
   persist()
@@ -191,10 +195,10 @@ function counterView(){
   const sections=Object.entries(targets).map(([label,rows])=>{
     const visible=rows.filter(([id,,goal])=>!hideDoneCounts||(s.counts[id]||0)<goal)
     if(!visible.length)return ''
-    return `<h2>${label}</h2>`+visible.map(([id,name,goal])=>{
+    return `<section class="count-group"><h2>${label}</h2>`+visible.map(([id,name,goal])=>{
       const reached=(s.counts[id]||0)>=goal
       return `<label class="counter${reached?' done':''}">${name}<input type="number" inputmode="numeric" min="0" max="999999999" data-count="${id}" value="${s.counts[id]??''}" placeholder="0"><span> / ${goal.toLocaleString('en-US')}<small>${remaining(goal,s.counts[id]||0)}</small></span></label>`
-    }).join('')
+    }).join('')+'</section>'
   }).join('')
   openSheet('100% 核对 · '+tally()+' / '+goalsList.length,`<p>照游戏统计录入累计数，通关填 1。输入后自动保存在本机。各项权重不同，达标数无法直接换算成游戏百分比。</p>${filter}${sections||'<p class="empty">全部 '+goalsList.length+' 项均已达标。</p>'}${reference(tipSources[5])}<br>${reference(['GTA Bites','https://www.gtabites.com/guides/gta-6-100-percent-completion'])}`)
 }
@@ -210,14 +214,29 @@ dialog.addEventListener('input',e=>{
   dirty=true
   persist()
 })
-function trophyView(){
+// Keep the input mounted while typing, including when passing the target mid-number.
+dialog.addEventListener('focusout',e=>{
+  const field=e.target,id=field.dataset.count
+  if(!id)return
+  if(!field.validity.valid){
+    field.value=s.counts[id]??''
+    toast('请填非负整数，已恢复上次有效数值')
+  }
+  const row=field.closest('.counter.done')
+  if(!hideDoneCounts||!row)return
+  const group=row.closest('.count-group')
+  row.remove()
+  if(!group.querySelector('.counter'))group.remove()
+  if(!dialog.querySelector('.count-group')&&dialog.open)counterView()
+})
+function trophyView(opened=[]){
   const done=trophies.filter(t=>s.marks[t.id]==='done').length
   const filter=segments('trophyFilter',[['all','全部'],['todo','仅看未解锁']],hideDoneTrophies?'todo':'all')
   const sections=Object.keys(awards).map(section=>{
     const entries=trophies.filter(t=>t.section===section)
     const visible=entries.filter(t=>!hideDoneTrophies||!s.marks[t.id])
     if(!visible.length)return ''
-    return `<details data-section="${section}" ${hideDoneTrophies?'open':''}><summary>${section} · ${entries.filter(t=>s.marks[t.id]).length} / ${entries.length}${icon('down')}</summary>
+    return `<details data-section="${section}" ${opened.includes(section)?'open':''}><summary>${section} · ${entries.filter(t=>s.marks[t.id]).length} / ${entries.length}${icon('down')}</summary>
       ${visible.map(t=>`<button class="choice${s.marks[t.id]?' done':''}" data-do="trophy:${t.id}" aria-pressed="${!!s.marks[t.id]}">${t.label}${s.marks[t.id]?icon('tick'):'○'}</button>`).join('')}</details>`
   }).join('')
   openSheet('奖杯记录 · '+done+' / '+trophies.length,`<p>按 PS 奖杯整理，含白金。展开含剧透的分类，对照平台记录手动勾选。此处用简写标识，未确认的触发条件以平台为准。</p>${filter}${sections||'<p class="empty">全部 '+trophies.length+' 项奖杯均已解锁。</p>'}${reference(tipSources[3])}<br>${reference(tipSources[4])}`)
@@ -377,7 +396,6 @@ function drawPage(){
     return !query||matchesQuery(i,query)
   })
   if(tab===3&&!visible.some(i=>i.place===area)){area='';located=''}
-  if(tab===3&&routeStart&&!visible.some(i=>i.place===routeStart&&routeEligible(i)))routeStart=''
   const map=tab===3?regionMap(visible):''
   let html=tab===2?encyclopedia(query,true):''
   if(tab===2){
@@ -530,7 +548,7 @@ function mark(id,action,back=null){
   if(typeof back==='function')back()
   else if(back!==null)inspect(back)
   else dialog.close()
-  toast(groups[s.marks[id]]||'已恢复为待确认',undo)
+  toast(document.body.classList.contains('unsaved')?'本次更改未保存':groups[s.marks[id]]||'已恢复为待确认',undo)
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')
@@ -567,7 +585,10 @@ document.addEventListener('click',e=>{
     case 'counts':counterView();break
     case 'countFilter':hideDoneCounts=id==='todo';counterView();break
     case 'trophies':trophyView();break
-    case 'trophyFilter':hideDoneTrophies=id==='todo';trophyView();break
+    case 'trophyFilter':
+      hideDoneTrophies=id==='todo'
+      trophyView([...dialog.querySelectorAll('details[open]')].map(d=>d.dataset.section))
+      break
     case 'trophy':{
       if(s.marks[id])delete s.marks[id]
       else s.marks[id]='done'
@@ -580,12 +601,17 @@ document.addEventListener('click',e=>{
         const sectionName=groupDetails.dataset.section
         const entries=trophies.filter(t=>t.section===sectionName)
         const count=entries.filter(t=>s.marks[t.id]).length
+        if(hideDoneTrophies&&checked){
+          b.remove()
+          if(count===entries.length)groupDetails.remove()
+        }
         groupDetails.querySelector('summary').innerHTML=`${sectionName} · ${count} / ${entries.length}${icon('down')}`
       }
       const totalDone=trophies.filter(t=>s.marks[t.id]==='done').length
       $('#title').textContent='奖杯记录 · '+totalDone+' / '+trophies.length
       dirty=true
       persist()
+      if(hideDoneTrophies&&totalDone===trophies.length)trophyView()
       break
     }
     case 'bookmark':
@@ -660,7 +686,7 @@ render()
 
 
 
-const version='0.8.3'
+const version='0.8.4'
 const workers=location.protocol==='file:'?null:navigator.serviceWorker
 const watched=new WeakSet()
 let registration,dismissed,busy=false,activating=false,statusText='',reloading=false
