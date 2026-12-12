@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" preserveAspectRatio="xMaxYMid slice">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#60368f"/><stop offset=".38" stop-color="#ef6096"/><stop offset=".64" stop-color="#ffaf79"/><stop offset=".65" stop-color="#ca5c95"/><stop offset="1" stop-color="#492661"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffabb"/><stop offset="1" stop-color="#ff8759"/></linearGradient>
+<linearGradient id="fade"><stop stop-color="#21172e"/><stop offset=".36" stop-color="#241432" stop-opacity=".88"/><stop offset=".72" stop-color="#41134a" stop-opacity="0"/></linearGradient>
+<g id="palm" fill="#221432">
+<path d="M-2 0Q7 56 -16 150H-4Q11 58 1 0"/>
+<path id="leaf" d="M0 1Q30 -40 70 2L55 -4 52 -9 52 -4 37 -8 32 -15 33 -8 23 -9 20 -13 20 -8Z"/>
+<use href="#leaf" transform="rotate(33) scale(.88)"/><use href="#leaf" transform="rotate(69) scale(.67)"/>
+<use href="#leaf" transform="rotate(-49) scale(.7)"/><use href="#leaf" transform="scale(-1 1) rotate(-20) scale(.92)"/>
+<use href="#leaf" transform="scale(-1 1) rotate(15)"/><use href="#leaf" transform="scale(-1 1) rotate(50) scale(.87)"/>
+</g>
+</defs>
+<path fill="url(#sky)" d="M0 0H460V220H0z"/>
+<circle cx="325" cy="100" r="48" fill="url(#sun)"/>
+<path stroke="#ff9683" stroke-width="3" d="M277 105h96m-95 9h94m-91 9h88m-82 9h76"/>
+<path fill="#ffc6af" opacity=".45" d="M170 54l85 -4 27 4zm160 -19 67 -5 42 5zm-85 42 42 -4 44 4z"/>
+<path fill="#994675" d="M150 143V89h45v10h29V78h14V68h5V54h2v14h6v50h7V91h18v41h9v-13h13v15h40v-7h19v-13h22V91h8V75h10v68Z"/>
+<path fill="#482453" d="M100 145V97h93v17h18V87h15v44h8v-18h17v-6h7v24h12v-13h11v17h17v4h41v-3h12v-7h20v-8h28v-21h61v46z"/>
+<path stroke="#ffad98" stroke-width="2" stroke-dasharray="3 4" d="M241 76h10m-10 5h10m-10 5h10m10 14h16m-16 6h16m-40 12h17m-17 5h17m-17 5h17"/>
+<path stroke="#ffbc8c" stroke-width="2" d="M287 149h65m-49 4h36m-45 5h42m-16 4h34m-50 5h24m-39 6h48m-17 6h19"/>
+<path fill="#241632" d="M238 220q79 -48 222 -59v59Z"/>
+<use href="#palm" transform="translate(424 39) rotate(5)"/><use href="#palm" transform="translate(380 93) scale(.57) rotate(-8)"/>
+<use href="#palm" transform="translate(191 75) scale(.56)"/>
+<path fill="url(#fade)" d="M0 0h460v220H0z"/>
+</svg>

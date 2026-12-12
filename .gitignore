@@ -1,0 +1,11 @@
+.wrangler/
+.env
+.env.*
+.dev.vars*
+.aws/
+.codex/
+.agents/
+node_modules/
+.DS_Store
+/Pilot.html
+/gta6-pilot-pages.zip

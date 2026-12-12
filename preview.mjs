@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync} from 'node:fs'
+const read=file=>readFileSync('public/'+file,'utf8')
+const data=(file,type)=>'data:'+type+';base64,'+readFileSync('public/'+file).toString('base64')
+const css=read('style.css').replace('coast.svg',data('coast.svg','image/svg+xml'))
+const js=['library.mjs','story.mjs','guide.mjs','atlas.mjs','app.js'].map(file=>read(file).replaceAll('export ','').replace(/^import .*\n/gm,'')).join('\n')
+writeFileSync('Pilot.html',read('index.html')
+  .replace(/<link rel="manifest".*\n/,'')
+  .replaceAll('icon-192.png',data('icon-192.png','image/png'))
+  .replace(/<link rel="stylesheet".*/,()=>'<style>'+css+'</style>')
+  .replace(/<script .*/,()=>'<script type="module">'+js.replaceAll('region.webp',data('region.webp','image/webp')).replaceAll('leonida.webp',data('leonida.webp','image/webp')).replaceAll('world.webp',data('world.webp','image/webp'))+'</script>'))
