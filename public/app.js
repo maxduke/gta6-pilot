@@ -48,10 +48,48 @@ function toast(msg,undo){
 }
 try{const saved=localStorage.getItem(key);if(saved)s=restore(saved)}
 catch{toast('无法读取本机进度，请检查浏览器存储或导入备份')}
+const backupKey='pilot-backup-v1'
+const dayMs=86400000
+const backup={days:7,since:0,exported:0,imported:0,later:0}
+try{
+  const saved=JSON.parse(localStorage.getItem(backupKey))
+  if(saved){
+    if([0,3,7,14].includes(saved.days))backup.days=saved.days
+    for(const k of ['since','exported','imported','later'])if(Number.isFinite(saved[k]))backup[k]=saved[k]
+  }
+}catch{}
+function progressKey({chapter,stage,resume,marks,stars,counts}){
+  return JSON.stringify([chapter,stage,resume,marks,stars,counts])
+}
+let lastProgress=progressKey(s)
+function paintBackup(){
+  const baseline=Math.max(backup.imported,backup.exported)
+  const due=backup.days&&backup.since&&Date.now()>=Math.max(backup.later,(baseline||backup.since)+backup.days*dayMs)
+  $('#backup-reminder').hidden=!due||![0,1].includes(tab)||!$('#search').hidden
+  const panel=$('#backup-options')
+  if(panel)panel.innerHTML=segments('backupDays',[['0','关闭'],['3','3 天'],['7','7 天'],['14','14 天']],String(backup.days))+
+    '<p>'+(backup.exported?'上次发起导出 · '+new Date(backup.exported).toLocaleString('zh-CN'):'尚未在本机导出')+'</p>'
+}
+function saveBackup(){
+  try{localStorage.setItem(backupKey,JSON.stringify(backup))}
+  catch{toast('备份提醒设置未保存')}
+  paintBackup()
+}
+if(!backup.since&&!backup.exported&&!backup.imported&&lastProgress!==progressKey(initial)){
+  backup.since=Date.now()
+  saveBackup()
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintBackup()})
 function persist(){
   try{
     localStorage.setItem(key,JSON.stringify(s))
     document.body.classList.remove('unsaved')
+    const current=progressKey(s)
+    if(current!==lastProgress&&!backup.since){
+      backup.since=Date.now()
+      saveBackup()
+    }
+    lastProgress=current
   }catch{
     document.body.classList.add('unsaved')
   }
@@ -236,8 +274,14 @@ function trophyView(opened=[]){
     const entries=trophies.filter(t=>t.section===section)
     const visible=entries.filter(t=>!hideDoneTrophies||!s.marks[t.id])
     if(!visible.length)return ''
+    const sources=section==='隐藏'?[
+      ['Bad Luck · CheatSix','https://cheatsix.com/trophies/bad-luck-i-guess/'],
+      ['Bad Luck · WPGG','https://wpgg.io/wiki-pages/bad-luck-i-guess-trophy-trophies/'],
+      byId['ufo-event'].source,byId['ufo-event'].also
+    ]:section==='活动'?[byId.joy.also,byId.joy.third]:[]
     return `<details data-section="${section}" ${opened.includes(section)?'open':''}><summary>${section} · ${entries.filter(t=>s.marks[t.id]).length} / ${entries.length}${icon('down')}</summary>
-      ${visible.map(t=>`<button class="choice${s.marks[t.id]?' done':''}" data-do="trophy:${t.id}" aria-pressed="${!!s.marks[t.id]}">${t.label}${s.marks[t.id]?icon('tick'):'○'}</button>`).join('')}</details>`
+      ${visible.map(t=>`<button class="choice${s.marks[t.id]?' done':''}" data-do="trophy:${t.id}" aria-pressed="${!!s.marks[t.id]}">${t.label}${s.marks[t.id]?icon('tick'):'○'}</button>`).join('')}
+      ${sources.map(reference).join('<br>')}</details>`
   }).join('')
   openSheet('奖杯记录 · '+done+' / '+trophies.length,`<p>按 PS 奖杯整理，含白金。展开含剧透的分类，对照平台记录手动勾选。此处用简写标识，未确认的触发条件以平台为准。</p>${filter}${sections||'<p class="empty">全部 '+trophies.length+' 项奖杯均已解锁。</p>'}${reference(tipSources[3])}<br>${reference(tipSources[4])}`)
 }
@@ -354,6 +398,7 @@ function render(){
   for(const d of sections)d.open=opened.includes(d.dataset.block)
 }
 function drawPage(){
+  paintBackup()
   const searching=!$('#search').hidden
   const query=normalizeSearch(input.value.trim())
   const globalSearch=!!query&&tab!==3&&tab!==2
@@ -472,13 +517,14 @@ function detail(i,back=null,parent=null,parentLabel='‹ 返回上一项'){
     <ol class="steps">${i.steps.map(t=>'<li>'+t+'</li>').join('')}</ol>${figure}`
   openSheet(title(i),`
     ${parent?btn('previous',parentLabel,'choice previous'):back===null?'':btn('resume:'+back,'‹ 返回推进前检查','choice review')}
-    <p class="meta">${chapters[i.chapter]} · ${risk(i)}${s.mode?' · '+i.en:''}</p>
+    <p class="meta">${chapters[i.chapter]} · ${risk(i)}${i.evidence?' · '+i.evidence:''}${s.mode?' · '+i.en:''}</p>
     <div class="note">${s.mode?'<small>'+condition+'</small>':''}${hint(i)}</div>
     ${s.mode?steps:`<details><summary>展开地点与步骤 · 含任务名${icon('down')}</summary><p>${condition}</p>${steps}</details>`}
+    ${i.note&&s.mode?'<p>'+i.note+'</p>':''}
     ${requirements(i)}
     ${pt&&i.chapter===s.chapter&&group(i,s)!=='later'?btn('locate:'+i.id,'查看区域 · '+places[i.place]+icon('right'),'choice'):''}
     <details ${s.mode===2?'open':''}><summary>奖励与影响 · 含剧透${icon('down')}</summary><p>${i.extra}</p></details>
-    <details><summary>资料来源${icon('down')}</summary>${reference([site,url])}${i.also?'<br>'+reference(i.also):''}${pt?'<p>局部图改编自 Open GTA 6 Map · fbritoferreira（CC BY 4.0），详见地图页。</p>':''}</details>
+    <details><summary>资料来源${icon('down')}</summary>${!s.mode&&i.note?'<p>'+i.note+'</p>':''}${[[site,url],i.also,i.third].filter(Boolean).map(reference).join('<br>')}${pt?'<p>局部图改编自 Open GTA 6 Map · fbritoferreira（CC BY 4.0），详见地图页。</p>':''}</details>
     <div class="detail-actions">
       <button data-do="star:${id}" aria-pressed="${s.stars.includes(id)}">${icon('star')}${s.stars.includes(id)?'已收藏':'收藏'}</button>
       ${btn('skip:'+id,s.marks[id]==='skip'?'取消跳过':'跳过')}
@@ -514,8 +560,10 @@ function settings(){
     <div id="updates"></div>
     <p>剧透程度</p>${modes.map((m,k)=>btn('mode:'+k,m+(s.mode===k?icon('tick'):''),'choice')).join('')}
     <p>备份仅包含这台设备的进度与偏好。分享网址不会分享进度。</p>
+    <p>有新进度时提醒备份 · 仅本机</p><div id="backup-options"></div>
     <div class="pair">${btn('export','导出备份')}${btn('import','导入备份')}</div>
     <p>共收录 ${items.length} 项，覆盖五章与通关后。进度仅统计本章攻略，来源见各条详情，中文名为暂译。未在游戏内逐项验证。</p>`)
+  paintBackup()
   paintUpdates()
 }
 function inspect(offset=0){
@@ -659,10 +707,20 @@ document.addEventListener('click',e=>{
     case 'activate':activateUpdate();break
     case 'later':dismissed=registration?.waiting;paintUpdates();break
     case 'refresh':refreshCache();break
+    case 'backupDays':backup.days=Number(id);backup.later=0;saveBackup();break
+    case 'snooze':backup.later=Date.now()+dayMs;saveBackup();break
     case 'export':{
       const a=document.createElement('a')
       a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}))
-      a.download='pilot-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);break
+      a.download='pilot-progress-'+new Date().toISOString().replaceAll(':','-')+'.json'
+      a.click()
+      setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+      backup.exported=Date.now()
+      backup.since=backup.later=0
+      lastProgress=progressKey(s)
+      toast('已发起导出，请确认文件已保存')
+      saveBackup()
+      break
     }
     case 'import':$('#file').click();break
   }
@@ -673,7 +731,15 @@ $('#file').onchange=async e=>{
   e.target.value=''
   try{
     const next=restore(await f.text())
-    if(confirm('用备份替换当前设备的进度和偏好？')){s=next;resetView()}
+    if(confirm('用备份替换当前设备的进度和偏好？')){
+      s=next
+      resetView()
+      if(!document.body.classList.contains('unsaved')){
+        backup.imported=Date.now()
+        backup.since=backup.later=0
+        saveBackup()
+      }
+    }
   }catch{alert('无法读取这份备份，原进度已保留。')}
 }
 input.oninput=()=>{render();document.documentElement.scrollTop=0}
@@ -686,7 +752,7 @@ render()
 
 
 
-const version='0.8.4'
+const version='0.9.0'
 const workers=location.protocol==='file:'?null:navigator.serviceWorker
 const watched=new WeakSet()
 let registration,dismissed,busy=false,activating=false,statusText='',reloading=false

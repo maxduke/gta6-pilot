@@ -4,18 +4,18 @@ export const topics={
   '感情与互动':'repairs clothes chain flowers food door dance meditate nurse date',
   '车辆与改装':'vehicle impound mentor growler showroom bike gift-return',
   '服饰与奖励':'hair shades jacket ring clothing nola felipe donnie-revolver donnie-shades cpd-shotgun gil-pistol monty-pistol',
-  '探索与彩蛋':'joy kirk effigy kirk-end tourists trophy-room candles tracy arthur-hat apt-pricks apt-passion',
+  '探索与彩蛋':'joy kirk effigy kirk-end tourists trophy-room candles tracy arthur-hat apt-pricks apt-passion lobby-card ajax-card ajax-book ufo-event',
   '选择与结局':'halifax mattia profile postpone deal final-choice',
   '100% 补完':'stats optional-count diving-count read-count scan-count games-count race-count job-count store-count value-count style-count stunt-count other-count'
 }
 export const awards={
   '主线':'完成开场钓鱼任务|第一章结束|第二章结束|第三章结束|第四章结束|完成最终任务|完成 Breakfast Run|完成 The Cartel Heist|完成 Child’s Play|完成 Headliners|完成 VCIA Takedown|完成 Operation Savage Glory',
   '支线':'在钓鱼挑战中胜过卡尔|完成肯顿最终任务|完成安迪最终任务|完成比利最终任务|完成兰迪最终任务|完成泰隆最终任务|完成布雷特的独特动物目标|完成 8 条陌生人任务线',
-  '活动':'游戏统计达到 100%|完成 250 项特技|全部靶场挑战金牌|每种活动都试一次|在各地点赢下无人机比赛|赢下 20 场不同比赛|通关任意一款街机游戏|冥想点奖杯 · 首章家庭互动建议提前体验，是否必需有分歧|完成 50 个挑战|两位主角力量练满|通过选择塑造个人档案',
+  '活动':'游戏统计达到 100%|完成 250 项特技|全部靶场挑战金牌|每种活动都试一次|在各地点赢下无人机比赛|赢下 20 场不同比赛|Stick Fiddler · 完整通关一款电子游戏|冥想点奖杯 · 首章家庭互动建议提前体验，是否必需有分歧|完成 50 个挑战|两位主角力量练满|通过选择塑造个人档案',
   '探索':'清除全图迷雾|扫描 100 个地点|集齐 3 套收藏卡|发现 100 辆车|在海洋海滩高处喝鸡尾酒',
   '世界事件':'Hot Together · 双人甩掉四星通缉|Retail Therapy · 双人连续抢劫三家商店|Sneakthief · 无声抢劫珠宝店|Maximum Withdrawal · 抢劫 5 座金库并逃脱|A Classic Blitz Play · 抢劫运钞车并逃脱|Pest Control · 攻破各帮派据点|保龄球馆三件贵重品|累计处理 25 万标记钞票|Catch Me If You Can · 机场盗取登机桥客机起飞|Challenging Tank · Rhino 坦克事件（Mile Zero 空军基地）|Capital Offense · 从车行展厅破窗冲出|Gunslinger · 单次专注模式击倒 5 名敌人|Ten Pin · 驾车近战攻击击倒目标',
   '消费':'商店累计消费 10 万|购齐可买的车库|登记 10 辆车',
-  '隐藏':'Bad Luck, I Guess · 第三章后单独用露西娅抢小古巴序章贷款店并徒步逃脱|The Truth Is Out There · 深夜约 2:00 偏远土路异常车辆 UFO 事件',
+  '隐藏':'Bad Luck, I Guess · 社区线索 · 第三章 Credit Check 后，露西娅单独重访小古巴序章贷款店，留意徒步离场条件|The Truth Is Out There · 凌晨 2 点后独自到星光旅馆西北土路，留意闪灯车辆',
   '白金':'其余 54 项全部解锁后核对平台白金'
 }
 export const trophies=Object.entries(awards).flatMap(([section,names],k)=>names.split('|').map((label,n)=>({id:'award-'+k+'-'+n,label,section})))
@@ -59,7 +59,7 @@ export const sequences=[
   ['Don Gone','','donnie-revolver donnie-shades',''],
   ['Checking Out','motel-help motel-vicki motel-bryson motel-wizard motel-victor impound','checkout',''],
   ['Dubious Provenance','','capri','halifax'],
-  ['The Cartel Heist','apt-pricks apt-passion growler halifax yago prep','cartel',''],
+  ['The Cartel Heist','apt-pricks apt-passion lobby-card growler halifax yago prep','cartel',''],
   ['Power Play','felipe','tracy',''],
   ['Sunset','cafe','sunset',''],
   ['VC Baby','','mattia','hospital'],

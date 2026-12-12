@@ -23,7 +23,13 @@
 
 ## v0.8.2 核查与补充
 
-- **任务内永久绝版武器与装备**：补充第一章 `Don Gone`（Donnie’s H&L .38 左轮与飞行员墨镜）、第二章 Capri 被捕事件（CPD Moreland 850 警用霰弹枪）、Port Gellhorn 庭院旧货摊（Arthur Morgan 牛仔帽）、第三章 `Safe Word`（Gil’s Kalinga .50）与 `The Missing Link`（Monty’s 1922 黄金手枪）。
+- **任务与探索收集线索（截止时间见 v0.9.0 修订）**：补充第一章 `Don Gone`（Donnie’s H&L .38 左轮与飞行员墨镜）、第二章 Capri 被捕事件（CPD Moreland 850 警用霰弹枪）、Port Gellhorn 庭院旧货摊（Arthur Morgan 牛仔帽）、第三章 `Safe Word`（Gil’s Kalinga .50）与 `The Missing Link`（Monty’s 1922 黄金手枪）。
 - **第三章公寓读物与开放世界黄金武器**：补充 Bayside 公寓搬离前的两本读物（*Two Pricks in the Bush*、*Passion B.C.*），并将独立黄金武器线索由 3 条扩充至 11 条（覆盖全图探索、解谜与支线奖励）。
 - **既有条目勘误**：修正 `Stick Fiddler` 奖杯条件为「通关任意一款街机游戏」；明确 `Standard Issue` 为标准武器图鉴（66 项中需 50 项）；补充安迪外套衣柜保存提示、`Behind on Payments` 房费可能涨至 $1,080、Felipe 赠车需及时登记、`Sunset` 进入第五章后活期账户暂冻、以及 `Gang Operations` 39 处中仅 19 处自动标图等细节。
 - **隐藏奖杯与技巧**：补全 10 余项简写或隐藏奖杯的触发条件，并新增「15 个手动存档槽 / 无任务重玩 / 作弊码禁用奖杯」及「双人同练力量」的实用技巧。
+
+## v0.9.0 资料与地图复核
+
+- 第二章牛仔帽按 [Dexerto](https://www.dexerto.com/wikis/gta-6/easter-eggs/arthur-morgans-hat/) 和 [GTA6 House](https://gta6.house/library/activities/yard-sale) 更正为旧货摊购买。换章后的可用性有分歧，保留退房前提醒。旧版四条单一来源的装备卡改为截止待核实。
+- [公寓读物](https://gtaclub.app/collectibles/two-pricks-in-the-bush/)、[大堂卡](https://cardhuntgta.com/cards/right-wing-americas-hero/right-wing-red) 和 [Ajax Gym](https://gtadb.net/locations/ajax-gym/) 分开标记。地图坐标取自 [Open GTA 6 Map 数据快照](https://github.com/fbritoferreira/gta6/tree/ba217ce300de9ca0a3ace98302c99bb547c91cea/public/data) 的 places.json 和 locations.json。室内点只用于识别地标，楼层看步骤。
+- [夜间事件](https://leonidawikis.com/en/trophies/the-truth-is-out-there) 采用社区候选点。[Bad Luck](https://cheatsix.com/trophies/bad-luck-i-guess/) 保留为社区线索。[Stick Fiddler](https://www.powerpyx.com/gta-6-all-video-game-locations/) 的通关条件和游玩计数分开说明。来源链接收在相应卡片和奖杯分组内。

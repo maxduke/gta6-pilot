@@ -295,3 +295,17 @@ test('map clusters overlapping pins into dataset.cluster and unclusters when zoo
   assert.equal(a.classList.contains('cluster'),false)
   assert.equal(a.dataset.cluster,undefined)
 })
+
+test('cross-checked collectibles keep distinct landmarks and cautious deadlines',()=>{
+  assert.equal(risk(byId['arthur-hat']),'建议提前')
+  assert.ok(check({...initial,chapter:2,stage:20}).includes(byId['arthur-hat']))
+  const seen=new Set()
+  for(const id of ['donnie-shades','arthur-hat','apt-pricks','apt-passion','lobby-card','ajax-book','ajax-card','ufo-event']){
+    const item=byId[id]
+    assert.ok(item.note&&item.evidence)
+    assert.notEqual(new URL(item.source[1]).host,new URL(item.also[1]).host)
+    const {x,y}=position(item.place,id,true)
+    seen.add([x,y].join(','))
+  }
+  assert.equal(seen.size,8)
+})

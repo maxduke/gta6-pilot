@@ -24,6 +24,7 @@ for(const [index,labels] of milestones.entries()){
 }
 orders[5].splice(3,0,55)
 export const places={
+  trailer:'唐尼的拖车',yardSale:'庭院旧货摊',bayside:'Bayside 公寓',ufo:'旅馆西北土路',
   garage:'蝴蝶结车库',water:'水务大楼',
   cal:'卡尔家',gambit:'甘比特湾',kenton:'肯顿潜水店',skeeter:'斯基特酒吧',lake:'棉口湖',
   motel:'星光旅馆',moses:'汽配店',farm:'农场',mud:'泥地俱乐部',port:'港镇',kalaga:'卡拉加山',
@@ -1006,7 +1007,9 @@ for(const i of items){
   missions.push({name:i.en,id:i.id,chapter:i.chapter,stage:i.stage,parts:[[],[i],[]]})
 }
 export function risk(i){
-  if(['rum','scooter','felipe','donnie-revolver','donnie-shades','cpd-shotgun','arthur-hat','gil-pistol','monty-pistol'].includes(i.id))return '本周目可错过'
+  if(i.id==='arthur-hat')return '建议提前'
+  if(['donnie-revolver','cpd-shotgun','gil-pistol','monty-pistol'].includes(i.id))return '截止待核实'
+  if(['rum','scooter','felipe','donnie-shades'].includes(i.id))return '本周目可错过'
   if(['clock','ring','shayna','yago','hospital','pickup'].includes(i.id))return '限时'
   if(['halifax','impound','roomfee'].includes(i.id))return '可回访'
   if(i.id==='calfish')return '可补做'

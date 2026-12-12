@@ -2,6 +2,8 @@
 // Selected public/data/{places,locations}.json landmarks. These are area
 // references, not exact spawn points. See the in-app attribution and README.
 export const landmarks={
+  trailer:[428.28125,701.21875,'唐尼的拖车'],yardSale:[308.15625,420.78125,'庭院旧货摊'],
+  bayside:[497.2,473.9,'Bayside 公寓'],ufo:[334.21875,380.59375,'旅馆西北土路 · 候选点'],
   garage:[481.375,469,'La Perle 车库'],water:[473.4,524.9,'水务大楼屋顶'],
   cal:[418.8,720.3,'卡尔家'],gambit:[425.1,675.7,'Gambit Bay'],kenton:[449.5,690.5,'Kenton'],
   skeeter:[430.8,633.5,'Skeeter’s'],lake:[403.2,661.6,'Cottonmouth Lake'],
@@ -19,6 +21,9 @@ export const landmarks={
   city:[467.3,506.4,'Saber 设施办公区'],swamp:[394.9,596.8,'Pelican Valley 观景塔']
 }
 const specific={
+  'apt-pricks':[497.03125,473.75,'公寓客厅'],'apt-passion':[497.0625,473.9375,'公寓浴室'],
+  'lobby-card':[496.6875,473.71875,'公寓大堂'],'ajax-card':[556.03125,457.03125,'健身房走廊'],
+  'ajax-book':[556.53125,457.46875,'健身房训练区'],
   'motel-vicki':[345,402.4,'办公室'],'motel-victor':[345.6,404.8,'公共厨房'],'motel-bryson':[344.6,403.7,'洗衣房'],'motel-wizard':[345,404.8,'餐厅'],
   mandy:[442.9,682.6,'曼迪家'],clothing:[313.3,425.1,'Bargain World'],
   rum:[440.4,684.7,'雪莉家'],scooter:[440.4,684.7,'雪莉家'],
