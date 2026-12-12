@@ -1,34 +1,52 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {execFileSync} from 'node:child_process'
 import {runInNewContext} from 'node:vm'
 
 const sw=readFileSync('public/sw.js','utf8')
 const app=readFileSync('public/app.js','utf8')
 const version=app.match(/const version='([^']+)'/)[1]
 
-test('worker refreshes the current bundle and only removes obsolete Pilot caches',async()=>{
-  const events={},deleted=[],results=[]
-  let failed=false,claimed=false,activated=false
+test('worker refreshes app bundle, reuses cached maps on install, reloads maps on refresh, and cleans obsolete caches',async()=>{
+  const events={},deleted=[],results=[],added={app:[],maps:[]}
+  let failed=false,claimed=false,activated=false,mapCached=true
   const self={
     addEventListener:(name,fn)=>events[name]=fn,
     clients:{claim:()=>claimed=true},skipWaiting:()=>activated=true
   }
   const caches={
-    keys:async()=>['other','vi-pilot-2','vi-pilot-'+version],
+    keys:async()=>['other','vi-pilot-2','vi-pilot-'+version,'vi-pilot-maps-1'],
     delete:name=>deleted.push(name),
     open:async name=>{
-      assert.equal(name,'vi-pilot-'+version)
-      return {addAll:async files=>{
-        assert.ok(files.every(f=>f.cache==='reload'))
-        assert.equal(files.length,15)
-        if(failed)throw Error('offline')
-      }}
+      if(name==='vi-pilot-'+version){
+        return {addAll:async files=>{
+          assert.ok(files.every(f=>f.cache==='reload'))
+          assert.equal(files.length,12)
+          added.app.push(files.length)
+          if(failed)throw Error('offline')
+        }}
+      }
+      assert.equal(name,'vi-pilot-maps-1')
+      return {
+        match:async()=>mapCached?{ok:true}:undefined,
+        addAll:async files=>{
+          assert.ok(files.every(f=>f.cache==='reload'))
+          assert.equal(files.length,3)
+          added.maps.push(files.length)
+          if(failed)throw Error('offline')
+        }
+      }
     }
   }
   runInNewContext(sw,{self,caches,Request:class{constructor(url,opts){this.cache=opts.cache}}})
   const send=(name,data)=>new Promise(resolve=>events[name]({data,ports:[{postMessage:v=>results.push(v)}],waitUntil:resolve}))
   await send('install')
+  assert.deepEqual(added.app,[12])
+  assert.deepEqual(added.maps,[])
+  mapCached=false
+  await send('install')
+  assert.deepEqual(added.maps,[3])
   assert.equal(activated,false)
   await send('message','activate')
   assert.ok(activated)
@@ -36,6 +54,7 @@ test('worker refreshes the current bundle and only removes obsolete Pilot caches
   assert.ok(claimed)
   assert.deepEqual(deleted,['vi-pilot-2'])
   await send('message','refresh')
+  assert.deepEqual(added.maps,[3,3])
   failed=true
   await send('message','refresh')
   assert.deepEqual(results,[true,false])
@@ -84,7 +103,7 @@ test('foreground check, defer, apply and reload once',async()=>{
   workers.dispatchEvent(new Event('controllerchange'))
   assert.equal(reloads(),1)
 })
-test('offline checks and refresh failures keep the current page usable',async()=>{
+test('offline checks, redundant activation recovery and missing active worker stay safe',async()=>{
   const {reg,panel,context,reloads}=await session()
   reg.update=()=>Promise.reject(Error('offline'))
   await context.checkUpdates()
@@ -100,4 +119,20 @@ test('offline checks and refresh failures keep the current page usable',async()=
     if(!success)assert.match(panel.innerHTML,/刷新失败/)
     assert.equal(reloads(),Number(success))
   }
+  const waiting=reg.waiting=new EventTarget()
+  waiting.state='installed'
+  waiting.postMessage=()=>{}
+  context.activateUpdate()
+  assert.match(panel.innerHTML,/正在切换版本/)
+  waiting.state='redundant'
+  waiting.dispatchEvent(new Event('statechange'))
+  assert.match(panel.innerHTML,/未能下载新版/)
+  assert.match(panel.innerHTML,/检查更新/)
+  await assert.rejects(()=>context.rebuild(null))
+})
+test('preview bundle strips module syntax cleanly and yields valid JS',()=>{
+  const js=['library.mjs','story.mjs','guide.mjs','atlas.mjs','app.js']
+    .map(file=>readFileSync('public/'+file,'utf8').replace(/^export /gm,'').replace(/^import .*\n/gm,''))
+    .join('\n')
+  execFileSync('node',['--input-type=module','--check'],{input:js})
 })

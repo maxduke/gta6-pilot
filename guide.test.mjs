@@ -4,7 +4,7 @@ import {items,restore,initial,check,group,suggestions,orders,places,selectChapte
 import {readFileSync,existsSync} from 'node:fs'
 
 test('overview, unlocks and day release',()=>{
-  for(const [stage,count] of [24,7,9,13,9,12,12,14,5,10,14].entries()){
+  for(const [stage,count] of [26,7,9,15,9,12,13,14,5,10,17].entries()){
     assert.equal(check({...initial,stage}).length,count)
   }
   assert.equal(new Set(items.map(i=>i.id)).size,items.length)
@@ -42,7 +42,7 @@ test('preview the next scene before advancing and review when returning',()=>{
   assert.ok(!scene(3).includes('dance'))
 })
 test('collection leads remain separate and each entry has a source',()=>{
-  assert.equal(items.filter(i=>!i.stage).length,3)
+  assert.equal(items.filter(i=>!i.stage).length,11)
   for(const i of items){
     assert.ok(i.source?.[1].startsWith('https://')||i.slug)
     if(!i.stage)assert.equal(group(i,initial),'collect')
@@ -224,4 +224,48 @@ test('redrawing a map keeps its geographic centre and zoom, reset uses the activ
   assert.deepEqual(camera,{x:.5,y:.6,zoom:2})
   reset.onclick()
   assert.deepEqual(camera,{x:.4,y:.5,zoom:8})
+})
+
+test('warnings skip calfish across chapters while catching new missables and previewing key items',()=>{
+  assert.ok(!warnings({...initial,chapter:1,stage:4},2,0).some(i=>i.id==='calfish'))
+  assert.ok(warnings({...initial,chapter:1,stage:2},1,5).some(i=>i.id==='repairs'))
+  const ch1=warnings({...initial,chapter:1,stage:3},1,9).map(i=>i.id)
+  assert.ok(ch1.includes('donnie-revolver')&&ch1.includes('donnie-shades'))
+  const ch2=warnings({...initial,chapter:2,stage:23},3,0).map(i=>i.id)
+  assert.ok(ch2.includes('arthur-hat')&&ch2.includes('cpd-shotgun'))
+  const ch3=warnings({...initial,chapter:3,stage:32},4,0).map(i=>i.id)
+  assert.ok(ch3.includes('apt-pricks')&&ch3.includes('apt-passion')&&ch3.includes('gil-pistol')&&ch3.includes('monty-pistol'))
+  assert.ok(check({...initial,stage:6}).some(i=>i.id==='meditate'))
+  assert.ok(check({...initial,stage:10}).some(i=>i.id==='clock'))
+})
+
+test('restore enforces strict trophy marks, star types, canonical resume keys and deduplication',()=>{
+  const base={...initial,stars:['rum','rum','tip-0']}
+  assert.deepEqual(restore(JSON.stringify(base)).stars,['rum','tip-0'])
+  for(const bad of [
+    {marks:{'award-0-0':'skip'}},
+    {stars:['award-0-0']},
+    {resume:{'1.0':0}},
+  ]){
+    assert.throws(()=>restore(JSON.stringify({...initial,...bad})))
+  }
+})
+
+test('map ignores secondary mouse clicks, tracks cumulative slow drag and supports wheel zoom',()=>{
+  const world={clientWidth:320,offsetHeight:320,style:{setProperty(){}},querySelectorAll:()=>[]}
+  const view={clientWidth:320,clientHeight:320,querySelector:()=>world,querySelectorAll:()=>[],getBoundingClientRect:()=>({top:0,left:0})}
+  bindAtlas(view,{x:.5,y:.5,zoom:1})
+  world.onpointerdown({pointerType:'mouse',button:2,pointerId:9,clientX:10,clientY:10,target:{setPointerCapture(){}}})
+  world.onpointermove({pointerType:'mouse',pointerId:9,clientX:50,clientY:50})
+  assert.equal(world.style.transform,'translate(0px,0px) scale(1)')
+  world.onpointerdown({pointerType:'mouse',button:0,pointerId:1,clientX:100,clientY:100,target:{setPointerCapture(){}}})
+  for(let dx=2;dx<=8;dx+=2)world.onpointermove({pointerType:'mouse',pointerId:1,clientX:100+dx,clientY:100})
+  let stopped=false
+  world.onclick({detail:1,stopPropagation(){stopped=true}})
+  assert.ok(stopped)
+  world.onpointerup({pointerId:1})
+  let prevented=false
+  world.onwheel({deltaY:-100,clientX:160,clientY:160,preventDefault(){prevented=true}})
+  assert.ok(prevented)
+  assert.match(world.style.transform,/scale\(1\.25\)/)
 })

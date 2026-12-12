@@ -16,7 +16,8 @@ const paths={
 }
 const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k]}"/></svg>`
 const btn=(action,label,cls='')=>`<button data-do="${action}" class="${cls}">${label}</button>`
-const dialog=$('dialog'), input=$('input'), key='pilot-v1'
+const dialog=$('dialog'), input=$('#search input'), key='pilot-v1'
+const normalizeSearch=t=>String(t??'').toLowerCase().replaceAll('露西亚','露西娅').replace(/[’‘]/g,"'")
 const groups={scene:'场景互动',important:'关键提醒',pickup:'接人时 · Coming Home',party:'酒吧自由交谈',morning:'冥想与沼泽委托',risk:'本周目可错过',books:'家中读物 · 第一章限定',timed:'限时来电',optional:'出发接人前',past:'已过建议节点 · 待核对',review:'先前场景 · 待核对',tips:'实用提示',local:'顺路探索',collect:'黄金武器 · 探索线索',later:'后续阶段',done:'已完成',skip:'已跳过'}
 const tabs=[[0,'清单','list'],[3,'地图','map'],[4,'助手','compass'],[2,'收藏','star'],[1,'进度','chart']]
 let section='task',scope='all'
@@ -25,7 +26,7 @@ function leaveSearch(){
   input.value=''
   $('#search').hidden=true
 }
-let area='',located=''
+let area='',located='',dirty=false
 let s=structuredClone(initial),tab=0,timer
 function toast(msg,undo){
   clearTimeout(timer)
@@ -41,11 +42,17 @@ function toast(msg,undo){
 }
 try{const saved=localStorage.getItem(key);if(saved)s=restore(saved)}
 catch{toast('无法读取本机进度，请检查浏览器存储或导入备份')}
-function save(){
+function persist(){
   try{localStorage.setItem(key,JSON.stringify(s))}
   catch{toast('进度未保存，请导出备份')}
+}
+function save(){
+  persist()
   render()
 }
+dialog.addEventListener('close',()=>{
+  if(dirty){dirty=false;render()}
+})
 for(const b of document.querySelectorAll('header button')) b.innerHTML=icon(b.dataset.do)
 const title=i=>s.mode?i.name:i.minimal
 const hint=i=>s.mode?i.hint:i.early||(i.stage?'节点 '+orders[i.chapter].indexOf(i.stage)+' · '+risk(i):'开放章节待核实')
@@ -135,7 +142,7 @@ function missionView(){
   html+='<p class="context">按实际任务选择分支，已跳过的条目可以在详情中恢复。</p>'
   const parts=m.parts.map((part,k)=>part.length?'<h2>'+['开始前','任务中','离开前与后续'][k]+'</h2>'+part.map(i=>row(i)).join(''):'')
   const next=orders[s.chapter][orders[s.chapter].indexOf(s.stage)+1]
-  const inTask=m.stage===s.stage||m.id==='pickup'&&s.stage===6
+  const inTask=m.parts.flat().some(i=>i.stage===s.stage)
   return html+parts.join('')+'<div class="pair">'+btn('mission:','结束查看')+btn('tasks','换个任务')+'</div>'+
     (next&&inTask?btn('set:'+next,'推进至 '+stageName(next)+icon('right'),'choice'):'')
 }
@@ -154,10 +161,11 @@ function changeProgress(chapter,stage,confirmed=false){
 function encyclopedia(query,starsOnly=false){
   const found=tips.map(([name,body,src],k)=>{
     const id='tip-'+k,starred=s.stars.includes(id)
-    if((starsOnly&&!starred)||!(name+body).toLowerCase().includes(query))return ''
+    if((starsOnly&&!starred)||!normalizeSearch(name+body).includes(query))return ''
+    const sources=src===undefined?[]:Array.isArray(src)?src:[src]
     return `<details class="tip" data-block="${id}" ${query?'open':''}><summary>${starred?icon('star'):''}${name}${icon('down')}</summary><p>${body}</p>
       ${btn('bookmark:'+id,starred?'取消收藏':'收藏技巧','choice')}
-      ${src===undefined?'':reference(tipSources[src])}${src===3?reference(tipSources[5]):''}</details>`
+      ${sources.map(idx=>reference(tipSources[idx])).join('')}</details>`
   }).join('')
   return found?'<h2>随手查</h2>'+found:''
 }
@@ -183,13 +191,14 @@ dialog.addEventListener('input',e=>{
   else s.counts[id]=field.valueAsNumber
   field.nextElementSibling.querySelector('small').textContent=remaining(goal,s.counts[id]||0)
   $('#title').textContent='100% 核对 · '+tally()+' / '+goalsList.length
-  save()
+  dirty=true
+  persist()
 })
 function trophyView(){
   const done=trophies.filter(t=>s.marks[t.id]==='done').length
   const sections=Object.keys(awards).map(section=>{
     const entries=trophies.filter(t=>t.section===section)
-    return `<details><summary>${section} · ${entries.filter(t=>s.marks[t.id]).length} / ${entries.length}${icon('down')}</summary>
+    return `<details data-section="${section}"><summary>${section} · ${entries.filter(t=>s.marks[t.id]).length} / ${entries.length}${icon('down')}</summary>
       ${entries.map(t=>`<button class="choice" data-do="trophy:${t.id}" aria-pressed="${!!s.marks[t.id]}">${t.label}${s.marks[t.id]?icon('tick'):'○'}</button>`).join('')}</details>`
   })
   openSheet('奖杯记录 · '+done+' / '+trophies.length,`<p>按 PS 奖杯整理，含白金。展开含剧透的分类，对照平台记录手动勾选。此处用简写标识，未确认的触发条件以平台为准。</p>${sections.join('')}${reference(tipSources[3])}<br>${reference(tipSources[4])}`)
@@ -258,7 +267,7 @@ function matchesQuery(i,query){
   const fields=[title(i),hint(i)]
   if(s.mode)fields.push(i.en,...i.route,...i.steps,places[i.place],i.stage===5||i.stage===6?'Coming Home':'')
   if(s.mode===2)fields.push(i.extra)
-  return fields.join(' ').toLowerCase().includes(query)
+  return normalizeSearch(fields.join(' ')).includes(query)
 }
 // Remember open sections separately for each tab and filter during this visit.
 const expanded=new Map()
@@ -266,7 +275,7 @@ let viewKey=''
 function render(){
   const blocks=()=>[...document.querySelectorAll('#list details[data-block]')]
   if(viewKey)expanded.set(viewKey,blocks().filter(d=>d.open).map(d=>d.dataset.block))
-  viewKey=input.value.trim()?'':[tab,tab===0?scope:tab===4?section:''].join('/')
+  viewKey=input.value.trim()||(tab===4&&section==='task'&&selectedMission)?'':[tab,tab===0?scope:tab===4?section:''].join('/')
   drawPage()
   const opened=expanded.get(viewKey)
   if(!opened)return
@@ -276,7 +285,7 @@ function render(){
 }
 function drawPage(){
   const searching=!$('#search').hidden
-  const query=input.value.trim().toLowerCase().replaceAll('露西亚','露西娅')
+  const query=normalizeSearch(input.value.trim())
   const globalSearch=!!query&&tab!==3&&tab!==2
   $('.hero').hidden=tab===1||tab===2||globalSearch
   $('.hero').classList.toggle('compact',tab!==0)
@@ -317,6 +326,7 @@ function drawPage(){
     return !query||matchesQuery(i,query)
   })
   if(tab===3&&!visible.some(i=>i.place===area)){area='';located=''}
+  if(tab===3&&routeStart&&!visible.some(i=>i.place===routeStart&&routeEligible(i)))routeStart=''
   const map=tab===3?regionMap(visible):''
   let html=tab===2?encyclopedia(query,true):''
   if(tab===2){
@@ -395,7 +405,7 @@ function detail(i,back=null,parent=null){
     ${requirements(i)}
     ${pt&&i.chapter===s.chapter&&group(i,s)!=='later'?btn('locate:'+i.id,'查看区域 · '+places[i.place]+icon('right'),'choice'):''}
     <details ${s.mode===2?'open':''}><summary>奖励与影响 · 含剧透${icon('down')}</summary><p>${i.extra}</p></details>
-    <details><summary>资料来源${icon('down')}</summary>${reference([site,url])}${i.also?'<br>'+reference(i.also):''}<p>局部图改编自 Open GTA 6 Map · fbritoferreira（CC BY 4.0），详见地图页。</p></details>
+    <details><summary>资料来源${icon('down')}</summary>${reference([site,url])}${i.also?'<br>'+reference(i.also):''}${pt?'<p>局部图改编自 Open GTA 6 Map · fbritoferreira（CC BY 4.0），详见地图页。</p>':''}</details>
     <div class="detail-actions">
       <button data-do="star:${id}" aria-pressed="${s.stars.includes(id)}">${icon('star')}${s.stars.includes(id)?'已收藏':'收藏'}</button>
       ${btn('skip:'+id,s.marks[id]==='skip'?'取消跳过':'跳过')}
@@ -464,7 +474,13 @@ function mark(id,action,back=null){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')
-  if(!b){if(e.target===dialog && e.clientY<dialog.getBoundingClientRect().top)dialog.close();return}
+  if(!b){
+    if(e.target===dialog){
+      const r=dialog.getBoundingClientRect()
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+    }
+    return
+  }
   if(!b.dataset.do)return
   const [action,id]=b.dataset.do.split(':')
   const i=items.find(x=>x.id===id)
@@ -491,12 +507,22 @@ document.addEventListener('click',e=>{
     case 'counts':counterView();break
     case 'trophies':trophyView();break
     case 'trophy':{
-      const offset=dialog.scrollTop,opened=[...dialog.querySelectorAll('details')].map(d=>d.open)
       if(s.marks[id])delete s.marks[id]
       else s.marks[id]='done'
-      save();trophyView()
-      dialog.querySelectorAll('details').forEach((d,k)=>d.open=opened[k])
-      dialog.scrollTop=offset
+      const checked=!!s.marks[id]
+      b.setAttribute('aria-pressed',checked)
+      b.innerHTML=trophies.find(t=>t.id===id).label+(checked?icon('tick'):'○')
+      const groupDetails=b.closest('details')
+      if(groupDetails){
+        const sectionName=groupDetails.dataset.section
+        const entries=trophies.filter(t=>t.section===sectionName)
+        const count=entries.filter(t=>s.marks[t.id]).length
+        groupDetails.querySelector('summary').innerHTML=`${sectionName} · ${count} / ${entries.length}${icon('down')}`
+      }
+      const totalDone=trophies.filter(t=>s.marks[t.id]==='done').length
+      $('#title').textContent='奖杯记录 · '+totalDone+' / '+trophies.length
+      dirty=true
+      persist()
       break
     }
     case 'bookmark':
@@ -522,7 +548,7 @@ document.addEventListener('click',e=>{
       document.documentElement.scrollTop=same?0:scrollPositions[tab]||0
       break
     }
-    case 'filter':mapFilter=id;area='';located='';render();break
+    case 'filter':mapFilter=id;area='';located='';routeStart='';render();break
     case 'toggleMap':camera=null;showAtlas=!showAtlas;render();break
     case 'area':camera=null;located='';area=area===id?'':id;render();break
     case 'locate':
@@ -561,15 +587,21 @@ $('#file').onchange=async e=>{
   }catch{alert('无法读取这份备份，原进度已保留。')}
 }
 input.oninput=()=>{render();document.documentElement.scrollTop=0}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!dialog.open&&!$('#search').hidden){
+    leaveSearch();render();document.documentElement.scrollTop=scrollPositions[tab]||0
+  }
+})
 render()
 
 
 
-const version='0.8.1'
+const version='0.8.2'
 const workers=location.protocol==='file:'?null:navigator.serviceWorker
-let registration,dismissed,busy=false,statusText='',reloading=false
+const watched=new WeakSet()
+let registration,dismissed,busy=false,activating=false,statusText='',reloading=false
 function paintUpdates(){
-  const waiting=registration?.waiting
+  const waiting=registration?.waiting?.state==='redundant'?null:registration?.waiting
   $('#upgrade').hidden=!waiting||waiting===dismissed||busy
   const panel=$('#updates')
   if(!panel)return
@@ -583,9 +615,13 @@ function paintUpdates(){
   panel.innerHTML=`<p role="status">${message}</p>${busy?'':actions}`
 }
 function watchInstall(worker){
-  if(!worker)return
+  if(!worker||watched.has(worker))return
+  watched.add(worker)
   const changed=()=>{
-    if(worker.state==='redundant')statusText='未能下载新版，请稍后重试。'
+    if(worker.state==='redundant'){
+      busy=false;activating=false
+      statusText='未能下载新版，请稍后重试。'
+    }
     if(worker.state==='installed'||worker.state==='activated')statusText=''
     paintUpdates()
   }
@@ -596,6 +632,7 @@ async function registerApp(){
   registration=reg
   reg.addEventListener('updatefound',()=>watchInstall(reg.installing))
   watchInstall(reg.installing)
+  watchInstall(reg.waiting)
   return reg
 }
 async function checkUpdates(refresh=false){
@@ -606,6 +643,8 @@ async function checkUpdates(refresh=false){
   try{
     if(!registration)await registerApp()
     else if(!registration.waiting)await registration.update()
+    watchInstall(registration.installing)
+    watchInstall(registration.waiting)
     if(registration.installing)statusText='正在下载离线内容…'
     else if(refresh&&!registration.waiting){
       await rebuild(registration.active)
@@ -621,12 +660,19 @@ async function checkUpdates(refresh=false){
 function activateUpdate(){
   const worker=registration?.waiting
   if(!worker)return paintUpdates()
-  busy=true
+  if(worker.state==='redundant'){
+    busy=false;activating=false
+    statusText='未能下载新版，请稍后重试。'
+    return paintUpdates()
+  }
+  watchInstall(worker)
+  busy=true;activating=true
   statusText='正在切换版本…'
   paintUpdates()
   worker.postMessage('activate')
 }
 function rebuild(worker){
+  if(!worker)return Promise.reject(new Error('no active worker'))
   return new Promise((resolve,reject)=>{
     const {port1,port2}=new MessageChannel()
     const timer=setTimeout(()=>{port1.close();reject()},30000)
@@ -645,7 +691,7 @@ function refreshCache(){
 if(workers){
   let controller=workers.controller
   workers.addEventListener('controllerchange',()=>{
-    if(controller&&!reloading){
+    if((controller||activating)&&!reloading){
       reloading=true
       location.reload()
     }

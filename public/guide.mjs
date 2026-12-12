@@ -382,7 +382,7 @@ const firstChapter = [
       "在游戏地图上以 Watson Bay 为起点向北查看 Palmer 渔屋。",
       "探索室内时别漏掉电脑房旁边的房间。"
     ],
-    "extra": "社区收藏线索，开放时间与补拿条件待核实，不影响本章清单。"
+    "extra": "黄金武器 · La Polilla Negra，可自由探索获取（不限第一章），拾取后永久解锁武器库涂装。"
   },
   {
     "id": "gold-store",
@@ -405,7 +405,7 @@ const firstChapter = [
       "在 Watson Bay 西侧找 Palmer 渔业仓库。",
       "探索时留意顶层的开口箱子。"
     ],
-    "extra": "社区收藏线索，开放时间与补拿条件待核实，不影响本章清单。"
+    "extra": "黄金武器 · Palmer 渔业系列，可自由探索获取（不限第一章），拾取后永久解锁武器库涂装。"
   },
   {
     "id": "gold-yard",
@@ -428,7 +428,191 @@ const firstChapter = [
       "进入 Saber 船厂相关场景后，留意另一栋建筑。",
       "查看白色帘子后面的展示柜。"
     ],
-    "extra": "社区收藏线索，开放时间与补拿条件待核实，不影响本章清单。"
+    "extra": "黄金武器 · The Guardian ES18，可自由探索获取（不限第一章），拾取后永久解锁武器库涂装。"
+  },
+  {
+    "id": "gold-tequesta",
+    "place": null,
+    "source": [
+      "GTA6.house",
+      "https://gta6.house/guides/gta-6-golden-weapons-locations"
+    ],
+    "name": "黄金武器 · Moneymaker M-10",
+    "en": "Moneymaker M-10",
+    "minimal": "黄金收藏 · Tequesta 枪店",
+    "hint": "在 Tequesta 武器店直接花 $1,730 购买",
+    "early": "Tequesta 枪店直接购买",
+    "route": [
+      "Tequesta 枪店",
+      "武器柜台",
+      "直接购买"
+    ],
+    "steps": [
+      "前往 Tequesta 的 Guns and Ammo 武器店。",
+      "准备 $1,730 直接购入这把黄金版 Mac-10 冲锋枪。"
+    ],
+    "extra": "开放世界可购黄金武器，解锁后永久存入武器库涂装，不计入章节分母。"
+  },
+  {
+    "id": "gold-junkyard",
+    "place": null,
+    "source": [
+      "GTA6.house",
+      "https://gta6.house/guides/gta-6-golden-weapons-locations"
+    ],
+    "name": "黄金武器 · Marabunta Grande KZ-59",
+    "en": "Marabunta Grande KZ-59",
+    "minimal": "黄金收藏 · Hamlet 废车场",
+    "hint": "Hamlet 的 Nova Auto 废车场露天武器箱",
+    "early": "Hamlet 废车场内查找开口箱",
+    "route": [
+      "Hamlet",
+      "Nova Auto 废车场",
+      "武器箱"
+    ],
+    "steps": [
+      "进入 Hamlet 区域的 Nova Auto 废车场。",
+      "在场院中寻找敞开的武器箱并拾取这把黄金 AK 步枪。"
+    ],
+    "extra": "开放世界黄金武器线索，自由探索即可获取，不计入章节分母。"
+  },
+  {
+    "id": "gold-gallaloko",
+    "place": null,
+    "source": [
+      "GTA6.house",
+      "https://gta6.house/guides/gta-6-golden-weapons-locations"
+    ],
+    "name": "黄金武器 · Marabunta Grande Type 9",
+    "en": "Marabunta Grande Type 9",
+    "minimal": "黄金收藏 · Gallaloko 据点",
+    "hint": "Lake Gallaloko 东侧据点办公室墙面",
+    "early": "Lake Gallaloko 东侧据点办公室",
+    "route": [
+      "Lake Gallaloko 东侧",
+      "据点建筑",
+      "办公室墙面"
+    ],
+    "steps": [
+      "前往 Lake Gallaloko 东边的抢劫据点建筑。",
+      "进入办公室检查墙面挂架，拾取黄金版 Type 9 冲锋枪。"
+    ],
+    "extra": "开放世界黄金武器线索，自由探索即可获取，不计入章节分母。"
+  },
+  {
+    "id": "gold-rockridge",
+    "place": null,
+    "source": [
+      "GTA6.house",
+      "https://gta6.house/guides/gta-6-golden-weapons-locations"
+    ],
+    "name": "黄金武器 · San4San Gorse 425",
+    "en": "San4San Gorse 425",
+    "minimal": "黄金收藏 · Rockridge 公寓",
+    "hint": "Rockridge 公寓楼室内厨房台面",
+    "early": "Rockridge 公寓厨房台面",
+    "route": [
+      "Rockridge",
+      "公寓楼",
+      "厨房台面"
+    ],
+    "steps": [
+      "在 Rockridge 找到可进入的公寓楼。",
+      "检查室内厨房台面上的武器箱，拾取玫瑰金霰弹枪。"
+    ],
+    "extra": "开放世界黄金武器线索，自由探索即可获取，不计入章节分母。"
+  },
+  {
+    "id": "gold-vespucci",
+    "place": null,
+    "source": [
+      "GTA6.house",
+      "https://gta6.house/guides/gta-6-golden-weapons-locations"
+    ],
+    "name": "黄金武器 · Kingpin Heathen",
+    "en": "Kingpin Heathen",
+    "minimal": "黄金收藏 · Vespucci 豪宅",
+    "hint": "Vespucci Island 重兵把守的豪宅二楼墙面",
+    "early": "Vespucci Island 豪宅二楼",
+    "route": [
+      "Vespucci Island",
+      "清理守卫",
+      "二楼墙面"
+    ],
+    "steps": [
+      "攻入 Vespucci Island 守卫严密的豪宅并清理敌人。",
+      "上到二楼查看墙面武器架，拿走这把黄金步枪。"
+    ],
+    "extra": "开放世界黄金武器线索，自由探索即可获取，不计入章节分母。"
+  },
+  {
+    "id": "gold-stockyard",
+    "place": null,
+    "source": [
+      "GTA6.house",
+      "https://gta6.house/guides/gta-6-golden-weapons-locations"
+    ],
+    "name": "黄金武器 · San4San K17",
+    "en": "San4San K17",
+    "minimal": "黄金收藏 · Stockyard 仓库",
+    "hint": "Stockyard 抢劫仓库储藏室内",
+    "early": "Stockyard 仓库储藏室",
+    "route": [
+      "Stockyard",
+      "抢劫仓库",
+      "储藏室"
+    ],
+    "steps": [
+      "前往 Stockyard 的抢劫仓库地点。",
+      "在储藏室内搜寻黄金带瞄准镜手枪 San4San K17。"
+    ],
+    "extra": "开放世界黄金武器线索，自由探索即可获取，不计入章节分母。"
+  },
+  {
+    "id": "gold-knife",
+    "place": null,
+    "source": [
+      "GTA6.house",
+      "https://gta6.house/guides/gta-6-golden-weapons-locations"
+    ],
+    "name": "黄金武器 · Tallaloko Knife",
+    "en": "Tallaloko Knife",
+    "minimal": "黄金收藏 · Tallaloko 解谜",
+    "hint": "在 Lake Tallaloko 封闭社区拍下两封隐藏邮件解锁密码房",
+    "early": "Lake Tallaloko 封闭社区解谜",
+    "route": [
+      "Lake Tallaloko",
+      "拍下两封邮件",
+      "密码小屋"
+    ],
+    "steps": [
+      "探索 Lake Tallaloko 封闭社区，拍下两处隐藏邮件线索获取房间密码。",
+      "打开秘密小屋门，取得这把黄金近战匕首。"
+    ],
+    "extra": "开放世界解谜黄金武器，自由探索即可获取，不计入章节分母。"
+  },
+  {
+    "id": "gold-tyrone",
+    "place": null,
+    "source": [
+      "GTA6.house",
+      "https://gta6.house/guides/gta-6-golden-weapons-locations"
+    ],
+    "name": "黄金武器 · Tyrone’s W-10",
+    "en": "Tyrone’s W-10",
+    "minimal": "黄金收藏 · Tyrone 支线奖励",
+    "hint": "完成 Tyrone 的全部据点支线与最终任务",
+    "early": "Tyrone 支线最终奖励",
+    "route": [
+      "Tyrone 据点线",
+      "最终任务",
+      "武器奖励"
+    ],
+    "steps": [
+      "依次推进并完成 Tyrone 的非法行动支线系列。",
+      "打通最终任务后即可获赠黄金武器 Tyrone’s W-10。"
+    ],
+    "extra": "支线结局奖励武器，通关后亦可补完，不计入章节分母。"
   },
   {
     "id": "book-shed",
@@ -742,17 +926,20 @@ export function selectChapter(s,chapter){
 }
 export function restore(raw){
   const {chapter=1,stage,resume={},mode,marks,stars,counts={}}=JSON.parse(raw)
-  const known=id=>items.some(i=>i.id===id)||trophies.some(i=>i.id===id)
+  const itemIds=new Set(items.map(i=>i.id))
+  const trophyIds=new Set(trophies.map(i=>i.id))
+  const tipIds=new Set(tips.map((_,k)=>'tip-'+k))
+  const goalIds=new Set(goalsList.map(row=>row[0]))
   const valid=(c,id)=>Number.isInteger(c)&&orders[c]?.includes(id)
   if(!valid(chapter,stage)||!Number.isInteger(mode)||!modes[mode]||
     !resume||typeof resume!=='object'||Array.isArray(resume)||
-    !Object.entries(resume).every(([c,id])=>valid(Number(c),id))||
+    !Object.entries(resume).every(([c,id])=>String(Number(c))===c&&valid(Number(c),id))||
     !counts||typeof counts!=='object'||Array.isArray(counts)||
-    !Object.entries(counts).every(([id,n])=>goalsList.some(row=>row[0]===id)&&Number.isInteger(n)&&n>=0&&n<=999999999)||
+    !Object.entries(counts).every(([id,n])=>goalIds.has(id)&&Number.isInteger(n)&&n>=0&&n<=999999999)||
     !marks||typeof marks!=='object'||Array.isArray(marks)||
-    !Object.entries(marks).every(([id,m])=>known(id)&&['done','skip'].includes(m))||
-    !Array.isArray(stars)||!stars.every(id=>known(id)||tips.some((_,k)=>id==='tip-'+k))) throw Error('无效进度')
-  return {chapter,stage,resume,mode,marks,stars,counts}
+    !Object.entries(marks).every(([id,m])=>(itemIds.has(id)&&['done','skip'].includes(m))||(trophyIds.has(id)&&m==='done'))||
+    !Array.isArray(stars)||!stars.every(id=>itemIds.has(id)||tipIds.has(id))) throw Error('无效进度')
+  return {chapter,stage,resume,mode,marks,stars:[...new Set(stars)],counts}
 }
 export function isKey(i){
   if(i.kind==='key'||i.kind==='scene')return true
@@ -783,7 +970,7 @@ export function check(s){
     if(g==='later'){
       if(s.stage===2&&i.stage===5||s.stage===5&&i.stage===6)return true
       const next=orders[s.chapter][orders[s.chapter].indexOf(s.stage)+1]
-      return i.stage===next&&(i.kind==='key'||i.kind==='scene')
+      return i.stage===next&&(i.kind==='key'||i.kind==='scene'||['clock','meditate'].includes(i.id))
     }
     return ['risk','timed','past','pickup','party','books','morning','important','scene'].includes(g)
   })
@@ -793,7 +980,7 @@ export function check(s){
 const focus={
   8:['book-shed','book-bed','book-orca'],1:['rum','scooter'],2:['repairs','clothes','chain'],
   5:['pickup','door'],6:['dance','iguana','andy'],7:['meditate','swamp','return-save'],
-  10:['shades','yacht','candles'],3:['clock','ring','swamp'],9:['cal-grill'],4:['handoff','jacket'],
+  10:['shades','yacht','candles'],3:['clock','ring','donnie-revolver','swamp'],9:['cal-grill'],4:['handoff','jacket'],
   20:['collateral','nurse','motel-help'],21:['vehicle','kyle-two'],22:['impound','bret'],23:['motel-help','motel-vicki','motel-bryson','motel-wizard','motel-victor','impound','checkout'],
   30:['race-start','mentor','yago','growler'],31:['yago','lorena','halifax'],32:['yago','growler','halifax','cartel'],
   40:['pool','eddie'],41:['shayna','date'],42:['shayna','felipe','nola'],43:['shayna','tracy','airport'],
@@ -819,14 +1006,14 @@ for(const i of items){
   missions.push({name:i.en,id:i.id,chapter:i.chapter,stage:i.stage,parts:[[],[i],[]]})
 }
 export function risk(i){
-  if(['rum','scooter','felipe'].includes(i.id))return '本周目可错过'
+  if(['rum','scooter','felipe','donnie-revolver','donnie-shades','cpd-shotgun','arthur-hat','gil-pistol','monty-pistol'].includes(i.id))return '本周目可错过'
   if(['clock','ring','shayna','yago','hospital','pickup'].includes(i.id))return '限时'
   if(['halifax','impound','roomfee'].includes(i.id))return '可回访'
   if(i.id==='calfish')return '可补做'
   if(!i.stage)return '待核实'
   if(i.chapter===6)return '统计'
   if(i.kind==='local')return '顺路'
-  if(i.kind==='book'||i.id.startsWith('motel-'))return '住所限定'
+  if(i.kind==='book'||i.id.startsWith('motel-')||i.id.startsWith('apt-'))return '住所限定'
   if(i.stage===2)return '接人前'
   if(i.kind==='scene'||[5,6].includes(i.stage))return '场景限定'
   return isKey(i)?'推进前核对':'提示'
@@ -839,7 +1026,7 @@ export function warnings(s,chapter,stage){
   return items.filter(i=>{
     if(i.chapter!==s.chapter||!i.stage||s.marks[i.id]||seq.indexOf(i.stage)>=end)return false
     if(['review','past'].includes(group(i,s)))return false
-    if(!isKey(i)&&i.stage!==2&&!i.until)return false
+    if(!isKey(i)&&!(i.stage===2&&!i.kind)&&!i.until)return false
     return chapter>s.chapter||['review','past'].includes(group(i,{...s,stage}))
   })
 }

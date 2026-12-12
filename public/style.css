@@ -6,22 +6,23 @@ button,summary{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-co
 button:active,summary:active{opacity:.7}
 svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 header,.brand,.heading,article,nav,.pair,#progress{display:flex;align-items:center}
-header{height:72px;margin-right:-7px}
+header{height:60px;margin-right:-7px}
 header button,.heading button{width:44px}
 .brand{margin-right:auto;font-size:19px;letter-spacing:-.8px;font-weight:900;font-style:italic;gap:5px}
 .brand img{border-radius:11px;margin-right:6px}
 em{color:var(--pink)}
-.hero{border-radius:23px;overflow:hidden;padding:21px 22px 18px;background:linear-gradient(transparent 58%,#1a122ce8),url(coast.svg) right center/cover;box-shadow:inset 0 0 0 1px #ffffff16}
+.hero{border-radius:23px;overflow:hidden;padding:15px 22px;background:linear-gradient(transparent 58%,#1a122ce8),url(coast.svg) right center/cover;box-shadow:inset 0 0 0 1px #ffffff16}
 .hero small{font:800 11px sans-serif;letter-spacing:2.5px;color:#ffbacd}
-h1{font-size:33px;margin:4px 0 0;letter-spacing:1px}
+h1{font-size:28px;margin:0;letter-spacing:1px}
 #stage{padding:0;font-size:14px;font-weight:550;text-shadow:0 1px 5px #100f18}
 #stage svg,summary svg{width:16px}
-#progress{margin-top:16px;gap:15px;font-size:13px;font-variant-numeric:tabular-nums}
+#progress{margin-top:8px;gap:15px;font-size:13px;font-variant-numeric:tabular-nums}
 strong{margin-left:6px}
 progress{flex:1;min-width:0;height:5px;border:none;border-radius:8px;overflow:hidden;background:#ffffff42;accent-color:var(--pink)}
 progress::-webkit-progress-bar{background:transparent}
 progress::-webkit-progress-value{background:linear-gradient(90deg,#ff8cbf,#ffca91)}
-#check button{padding:15px 16px;gap:13px;text-align:left;width:100%;background:linear-gradient(110deg,#3c2134,#251c2e);border:1px solid #ff82a62e;border-radius:18px;margin:14px 0 12px}
+progress::-moz-progress-bar{background:linear-gradient(90deg,#ff8cbf,#ffca91)}
+#check button{padding:11px 14px;gap:13px;text-align:left;width:100%;background:linear-gradient(110deg,#3c2134,#251c2e);border:1px solid #ff82a62e;border-radius:18px;margin:10px 0}
 #check svg:first-child{color:var(--pink);height:27px;width:27px}
 #check svg:last-child,article button+button>svg{margin-left:auto;color:#aca4bc;width:17px}
 p{margin:3px 0 0;color:var(--muted);font-size:13px}
@@ -46,13 +47,13 @@ article b svg{width:15px;height:15px;color:var(--pink);fill:currentColor;vertica
 .empty,footer{text-align:center;padding:32px 0;line-height:1.9}
 footer{font-size:12px;color:#9c94af}
 body:has(dialog[open]){overflow:hidden}
-dialog{width:min(100%,530px);margin:auto auto 0;padding:0;border:none;border-radius:25px 25px 0 0;background:#1c1927;color:inherit;max-height:88dvh;overscroll-behavior:contain}
+dialog{width:min(100%,530px);max-width:100%;margin:auto auto 0;padding:0;border:none;border-radius:25px 25px 0 0;background:#1c1927;color:inherit;max-height:88dvh;overscroll-behavior:contain;scroll-padding-block:78px 90px;--sheet-pad:clamp(14px,5vw,22px)}
 dialog::backdrop{background:#06050dcc}
-#sheet{padding:16px 22px max(22px,env(safe-area-inset-bottom))}
+#sheet{padding:0 var(--sheet-pad);display:flow-root;overflow-wrap:anywhere}
 .heading{justify-content:space-between;margin-right:-10px}
-.heading h2{margin:0;font-size:21px}
+.heading h2{margin:0;font-size:18px;line-height:1.4}
 dialog p{line-height:1.8;margin:7px 0 15px;font-size:14px}
-.note{background:#352436;color:#ffc3d3;border-radius:14px;padding:15px;margin:16px 0;line-height:1.8}
+.note{background:#352436;color:#ffc3d3;border-radius:14px;padding:15px;margin:12px 0;line-height:1.65;border:1px solid #ff8eb51a}
 dialog article{background:#292535}
 dialog article p{margin:3px 0;font-size:13px}
 summary,.choice{width:100%;min-height:54px;justify-content:space-between;padding:0}
@@ -82,9 +83,9 @@ a{display:inline-block;padding:13px 0;font-size:13px}
 #updates .pair{margin-bottom:0}
 .stops{display:flex;gap:6px 0;flex-wrap:wrap;margin:18px 0 10px;font-size:13px;color:var(--mint)}
 .stops span:not(:last-child)::after{content:'›';padding:0 9px;color:#948aa7}
-.steps{list-style:none;counter-reset:step;padding:0;margin:12px 0 20px}
-.steps li{position:relative;padding:6px 0 7px 34px;line-height:1.7;counter-increment:step}
-.steps li::before{content:counter(step);position:absolute;left:0;top:7px;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#3a2a43;color:#ffb4cc;font:bold 13px sans-serif}
+.steps{list-style:none;counter-reset:step;padding:0;margin:10px 0 18px}
+.steps li{position:relative;padding:8px 0 8px 34px;line-height:1.7;counter-increment:step;font-size:16px}
+.steps li::before{content:counter(step);position:absolute;left:0;top:10px;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#203b39;color:var(--mint);font:bold 13px sans-serif}
 .filters,.regions{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
 .filters button,.regions button{font-size:13px;padding:0 10px;background:#211e30;border-radius:14px}
 .filters .active,.regions .active{background:#4b2a40}
@@ -147,7 +148,7 @@ button.review{color:var(--mint)}
 .map-open .atlas{width:min(100%,70dvh);margin:auto}
 .map-panel .stop{color:var(--mint)}
 .itinerary{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:#ffe19a;stroke-width:3px;stroke-dasharray:7 5}
-.counter{display:grid;grid-template-columns:1fr 90px 86px;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.counter{display:grid;grid-template-columns:minmax(0,1fr) 90px 86px;gap:6px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .counter input{margin:0;text-align:right;background:#302d40;font-size:16px;padding:10px 5px}
 .counter input:invalid{outline:2px solid var(--pink)}
 .counter small{display:block;color:var(--mint)}
@@ -158,23 +159,18 @@ button.review{color:var(--mint)}
 
 /* Mobile navigation and chapter context */
 html{scroll-padding-block:64px calc(92px + env(safe-area-inset-bottom))}
-header{height:60px}
 nav{position:fixed;z-index:4;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,560px);background:#191722fa;border-top:1px solid #383344;box-shadow:0 -12px 28px #100f1866;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
 nav button{flex:1;flex-direction:column;gap:3px;min-height:56px;font-weight:600;font-size:12px;color:var(--muted);padding:0}
 nav button[aria-current]{color:var(--pink)}
 nav svg{width:42px;height:27px;padding:3px 10px;border-radius:14px}
 nav [aria-current] svg{background:#492b40}
 .map-open nav{display:none}
-.hero{padding-block:15px}
-.hero h1{font-size:28px;margin:0}
-#progress{margin-top:8px}
 .hero.compact{display:flex;justify-content:space-between;align-items:center;padding:6px 14px;gap:10px;border-radius:16px}
 .compact small,.compact #progress{display:none}
 .compact h1{font-size:18px;flex:none}
 .compact #chapter{gap:5px}
 .compact #chapter svg{width:19px;height:19px}
 .compact #stage{text-align:right;min-width:0;overflow-wrap:anywhere}
-#check button{padding:11px 14px;margin-block:10px}
 #search{display:flex;gap:8px;background:var(--bg);position:sticky;top:0;z-index:3;padding:6px 0}
 #search input{margin:0;font-size:16px;min-width:0}
 #search button{flex:none;color:var(--pink)}
@@ -189,8 +185,8 @@ nav [aria-current] svg{background:#492b40}
 #list h1{font-size:25px;margin:10px 0 18px}
 #list article button+button{min-width:0;overflow-wrap:anywhere}
 #list article button+button>div{flex:1;min-width:0}
-#list article p{font-size:14px;line-height:1.5}
-#list article b{line-height:1.6}
+#list article p{font-size:14px;line-height:1.5;margin-top:4px}
+#list article b{font-size:16px;line-height:1.5}
 #list article .flag{white-space:nowrap}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .metric{display:grid;text-align:left;justify-content:stretch;padding:16px;border-radius:18px;background:linear-gradient(140deg,#482840,#261d2e);gap:10px}
@@ -200,7 +196,9 @@ nav [aria-current] svg{background:#492b40}
 .metric b{font-size:26px;font-variant-numeric:tabular-nums}
 .metric small,.track span{font-size:13px;color:var(--muted)}
 .metric progress{width:100%}
+.metric:nth-child(2) progress{accent-color:var(--mint)}
 .metric:nth-child(2) progress::-webkit-progress-value{background:var(--mint)}
+.metric:nth-child(2) progress::-moz-progress-bar{background:var(--mint)}
 .track{gap:16px;min-height:58px}
 .track b{min-width:3em}
 .track span{text-align:right;min-width:46px}
@@ -211,19 +209,12 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid
 .map-open #toast{z-index:6;bottom:calc(16px + env(safe-area-inset-bottom))}
 
 /* Read the objective first, with controls within reach while scrolling. */
-dialog{max-width:100%;scroll-padding-block:78px 90px;--sheet-pad:clamp(14px,5vw,22px)}
-#sheet{padding:0 var(--sheet-pad);display:flow-root;overflow-wrap:anywhere}
 #sheet:not(:has(.detail-actions)){padding-bottom:max(22px,env(safe-area-inset-bottom))}
 .heading,.detail-actions{position:sticky;z-index:2;margin-inline:calc(-1 * var(--sheet-pad));background:#1c1927}
 .heading{top:0;padding:10px 10px 10px var(--sheet-pad);border-bottom:1px solid var(--line);gap:8px}
-.heading h2{font-size:18px;line-height:1.4}
 .heading button{background:#302c3e;border-radius:50%;flex:none}
 .meta{font-size:13px;line-height:1.5;margin:14px 0 0}
-.note{margin:12px 0;line-height:1.65;border:1px solid #ff8eb51a}
 .note small{display:block;color:#e6a7c1;font-size:12px;margin-bottom:4px}
-.steps{margin:10px 0 18px}
-.steps li{padding-block:8px;font-size:16px}
-.steps li:before{top:10px;color:var(--mint);background:#203b39}
 .inset{margin-bottom:14px}
 .previous,.review.choice{color:var(--mint);border-top:0}
 .detail-actions{bottom:0;display:grid;grid-template-columns:1fr 1fr 1.8fr;gap:6px;padding:10px var(--sheet-pad) max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -8px 18px #1c19276b}
@@ -233,8 +224,6 @@ dialog{max-width:100%;scroll-padding-block:78px 90px;--sheet-pad:clamp(14px,5vw,
 .detail-actions [aria-pressed=true] svg{fill:currentColor}
 @media(max-height:490px){.heading{position:static}.detail-actions{padding-block:4px}}
 @media(max-width:350px){.detail-actions svg{display:none}}
-#list article b{font-size:16px;line-height:1.5}
-#list article p{margin-top:4px}
 article.done{background:#191a23;box-shadow:inset 0 0 0 1px #69dec31e}
 article.done p{color:#a09bb2}
 article button:first-child span svg{width:17px;height:17px;stroke-width:2.5}

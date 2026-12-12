@@ -36,7 +36,7 @@ export function bindAtlas(view,focus,previous,onMove){
   const world=view.querySelector('.world')
   const clamp=(v,min,max)=>Math.min(max,Math.max(min,v))
   const pointers=new Map()
-  let x=0,y=0,z=1,moved=false
+  let x=0,y=0,z=1,moved=false,origin=null,lastPoint=previous||focus
   const height=()=>world.offsetHeight
   const pins=[...world.querySelectorAll('.pin')].sort((a,b)=>Number(b.classList.contains('selected'))-Number(a.classList.contains('selected')))
   function draw(){
@@ -44,10 +44,13 @@ export function bindAtlas(view,focus,previous,onMove){
     y=clamp(y,view.clientHeight-height()*z,0)
     world.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'
     world.style.setProperty('--inverse',1/z)
-    if(onMove&&view.clientWidth&&height())onMove({
-      x:(view.clientWidth/2-x)/(view.clientWidth*z),
-      y:(view.clientHeight/2-y)/(height()*z),zoom:z
-    })
+    if(view.clientWidth&&height()){
+      lastPoint={
+        x:(view.clientWidth/2-x)/(view.clientWidth*z),
+        y:(view.clientHeight/2-y)/(height()*z),zoom:z
+      }
+      if(onMove)onMove(lastPoint)
+    }
     const shown=[]
     for(const pin of pins){
       const px=world.clientWidth*z*parseFloat(pin.style.left)/100
@@ -84,7 +87,8 @@ export function bindAtlas(view,focus,previous,onMove){
     return [(a.clientX+b.clientX)/2-rect.left,(a.clientY+b.clientY)/2-rect.top,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)]
   }
   world.onpointerdown=e=>{
-    if(!pointers.size)moved=false
+    if(e.pointerType==='mouse'&&e.button!==0)return
+    if(!pointers.size){moved=false;origin={x:e.clientX,y:e.clientY}}
     pointers.set(e.pointerId,e)
     e.target.setPointerCapture(e.pointerId)
   }
@@ -93,11 +97,26 @@ export function bindAtlas(view,focus,previous,onMove){
     const [a,b,d]=center()
     pointers.set(e.pointerId,e)
     const [c,f,g]=center()
-    if(d||Math.abs(c-a)+Math.abs(f-b)>3)moved=true
+    if(d||(origin&&Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>5))moved=true
     zoom(d?g/d:1,a,b,c-a,f-b)
   }
   world.onpointercancel=world.onpointerup=world.onlostpointercapture=e=>pointers.delete(e.pointerId)
   world.onclick=e=>{if(moved&&e.detail)e.stopPropagation()}
+  world.onwheel=e=>{
+    e.preventDefault()
+    const rect=view.getBoundingClientRect()
+    zoom(e.deltaY<0?1.25:.8,e.clientX-rect.left,e.clientY-rect.top)
+  }
+  if(view._ro)view._ro.disconnect()
+  if(typeof ResizeObserver==='function'&&typeof Element==='function'&&view instanceof Element){
+    let w=view.clientWidth,h=view.clientHeight
+    view._ro=new ResizeObserver(()=>{
+      if(view.clientWidth===w&&view.clientHeight===h)return
+      w=view.clientWidth;h=view.clientHeight
+      if(w&&h)centerOn(lastPoint)
+    })
+    view._ro.observe(view)
+  }
 }
 
 // Distances use the square world map, independent of the regional crop.

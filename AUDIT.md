@@ -20,3 +20,10 @@
 - [PowerPyx 奖杯指南](https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap)、[GTA Vice Guides](https://www.gtaviceguides.com/guides/gta-6-trophies/) 和 [GTAnswers](https://gtanswers.com/guides/trophies/) 均列出 55 项 PS 奖杯。家庭冥想和隐藏奖杯的触发条件有不同说法，保留提示。奖杯记录用于对照平台，部分项目仅标识名称。
 - [PowerPyx 完成度](https://www.powerpyx.com/gta-6-100-completion-checklist-guide/) 和 [GTA Bites](https://www.gtabites.com/guides/gta-6-100-percent-completion) 用于整理 35 个指标。主线一项以通关记 1，避免混用不同来源的任务拆分数。特技奖杯为 250，统计目标为 300。不同赛事胜场分别为 20 和 30。
 - [泥地赛事开销](https://allthings.how/gta-6-how-to-make-money-early/)只作成本提示，不承诺固定净收入。
+
+## v0.8.2 核查与补充
+
+- **任务内永久绝版武器与装备**：补充第一章 `Don Gone`（Donnie’s H&L .38 左轮与飞行员墨镜）、第二章 Capri 被捕事件（CPD Moreland 850 警用霰弹枪）、Port Gellhorn 庭院旧货摊（Arthur Morgan 牛仔帽）、第三章 `Safe Word`（Gil’s Kalinga .50）与 `The Missing Link`（Monty’s 1922 黄金手枪）。
+- **第三章公寓读物与开放世界黄金武器**：补充 Bayside 公寓搬离前的两本读物（*Two Pricks in the Bush*、*Passion B.C.*），并将独立黄金武器线索由 3 条扩充至 11 条（覆盖全图探索、解谜与支线奖励）。
+- **既有条目勘误**：修正 `Stick Fiddler` 奖杯条件为「通关任意一款街机游戏」；明确 `Standard Issue` 为标准武器图鉴（66 项中需 50 项）；补充安迪外套衣柜保存提示、`Behind on Payments` 房费可能涨至 $1,080、Felipe 赠车需及时登记、`Sunset` 进入第五章后活期账户暂冻、以及 `Gang Operations` 39 处中仅 19 处自动标图等细节。
+- **隐藏奖杯与技巧**：补全 10 余项简写或隐藏奖杯的触发条件，并新增「15 个手动存档槽 / 无任务重玩 / 作弊码禁用奖杯」及「双人同练力量」的实用技巧。
